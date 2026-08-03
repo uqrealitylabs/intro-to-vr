@@ -19,7 +19,7 @@ Assets/Prefabs/StartMenu/        # CreedRooftop.prefab
 
 - https://assetstore.unity.com/packages/tools/gui/airy-ui-no-code-animation-135898
 - Lives at `Assets/ThirdParty/AiryUI/`.
-- Used only for enter-scale bounce (`AiryMenuAnimator`); StartMenu visuals are liquid-glass.
+- Used only for enter-scale bounce on the StartMenu panel (`AnimatedElement`); visuals are liquid-glass.
 
 ## 3. Creed Rooftop Bar
 
