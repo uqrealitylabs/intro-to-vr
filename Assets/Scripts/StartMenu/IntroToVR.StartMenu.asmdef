@@ -1,0 +1,14 @@
+{
+    "name": "IntroToVR.StartMenu",
+    "rootNamespace": "IntroToVR.Boxing",
+    "references": [
+        "IntroToVR.Solo",
+        "AiryUI",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "autoReferenced": true
+}

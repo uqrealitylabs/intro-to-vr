@@ -1,5 +1,5 @@
 # StartMenu prefabs
 
-- `VoxelGym.prefab` — baked Max Parata gym (from `Art/StartMenu/VoxelGym/Baked`)
+- `CreedRooftop.prefab` — Creed Rooftop Bar (from `Art/StartMenu/CreedRooftop/CreedRooftop.fbx`)
 
-Rebake: Unity menu **IntroToVR → Bake Voxel Gym Prefab**
+Rebake: Unity menu **IntroToVR → Bake Creed Rooftop Prefab**

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEditor;
 
 
@@ -616,10 +616,7 @@ namespace AiryUI
 
         private void SaveInspectorValues()
         {
-            foreach (var id in Selection.instanceIDs)
-            {
-                EditorPrefs.SetInt("airyui/custom/" + nameof(currentTabIndex), currentTabIndex);
-            }
+            EditorPrefs.SetInt("airyui/custom/" + nameof(currentTabIndex), currentTabIndex);
         }
 
         private void GetSavedInspectorValues()

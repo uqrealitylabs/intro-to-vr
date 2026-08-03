@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-# Bake Max Parata BoxingGym.vox → OBJ + palette (Phase 1).
-# Then open Unity and run menu: IntroToVR → Bake Voxel Gym Prefab
-# Or: Unity -batchmode -quit -projectPath . -executeMethod IntroToVR.Boxing.Editor.VoxelGymBaker.BakeBatch
-set -euo pipefail
-cd "$(dirname "$0")/../.."
-python3 tools/scripts/bake_voxel_gym.py
-echo "OBJ ready under Assets/Art/StartMenu/VoxelGym/Baked/"
-echo "Next: Unity menu IntroToVR → Bake Voxel Gym Prefab"
