@@ -13,9 +13,9 @@ Source archive: `Creed_RooftopBar.7z` → `Source~/Creed_RooftopBar.blend`
 
 ## Unity bake
 
-- **Keep hand-edits:** **IntroToVR → Refresh Creed Rooftop Dressing**
+- **Keep hand-edits:** **IntroToVR → Partial Prefab Reload**
   (LED lights only; strips Ring Boundary; does not reimport the FBX)
-- **Wipe + rebuild from FBX:** **IntroToVR → Rebuild Creed Rooftop From FBX (wipes hand-edits)**
-- Scene: **IntroToVR → Build Start Menu Scene**
+- **Wipe + rebuild from FBX:** **IntroToVR → Full Prefab Reload**
+- Scene: **IntroToVR → Build Scene**
 - Batch / request file still call a full FBX rebuild when the prefab is missing;
   otherwise the request file refreshes dressing only.

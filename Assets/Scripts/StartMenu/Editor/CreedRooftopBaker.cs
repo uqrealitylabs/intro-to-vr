@@ -59,49 +59,52 @@ namespace IntroToVR.Boxing.Editor
             }
         }
 
-        [MenuItem("IntroToVR/Refresh Creed Rooftop Dressing")]
+        [MenuItem("IntroToVR/Partial Prefab Reload")]
         public static void RefreshDressingFromMenu()
         {
-                if (RefreshDressing())
+            if (RefreshDressing())
                 EditorUtility.DisplayDialog(
-                    "Creed Rooftop",
+                    "Partial Prefab Reload",
                     "Refreshed LED lights on existing prefab.\nHand-edits kept.\n\n" + k_Prefab,
                     "OK");
             else
-                EditorUtility.DisplayDialog("Creed Rooftop", "Refresh failed — see Console.", "OK");
+                EditorUtility.DisplayDialog("Partial Prefab Reload", "Reload failed — see Console.", "OK");
         }
 
-        [MenuItem("IntroToVR/Rebuild Creed Rooftop From FBX (wipes hand-edits)")]
+        [MenuItem("IntroToVR/Full Prefab Reload")]
         public static void BakeFromMenu()
         {
             if (!EditorUtility.DisplayDialog(
-                    "Rebuild from FBX?",
+                    "Full Prefab Reload?",
                     "This deletes the current CreedRooftop prefab and rebuilds it from the FBX.\n\n"
                     + "Your hand-edits (materials, ArenaRing_RopesPads, etc.) will be lost.\n\n"
-                    + "Use “Refresh Creed Rooftop Dressing” if you only need LED lights.",
-                    "Rebuild anyway",
+                    + "Use “Partial Prefab Reload” if you only need LED lights.",
+                    "Reload anyway",
                     "Cancel"))
                 return;
 
             if (BakeFromFbx())
-                EditorUtility.DisplayDialog("Creed Rooftop", "Rebuilt " + k_Prefab, "OK");
+                EditorUtility.DisplayDialog("Full Prefab Reload", "Rebuilt " + k_Prefab, "OK");
             else
-                EditorUtility.DisplayDialog("Creed Rooftop", "Rebuild failed — see Console.", "OK");
+                EditorUtility.DisplayDialog("Full Prefab Reload", "Reload failed — see Console.", "OK");
         }
 
-        [MenuItem("IntroToVR/Build Start Menu Scene")]
+        [MenuItem("IntroToVR/Build Scene")]
         public static void BuildSceneFromMenu()
         {
             if (BuildScene())
-                EditorUtility.DisplayDialog("Start Menu", "Wrote " + k_Scene, "OK");
+                EditorUtility.DisplayDialog("Build Scene", "Wrote " + k_Scene, "OK");
             else
-                EditorUtility.DisplayDialog("Start Menu", "Build failed — see Console.", "OK");
+                EditorUtility.DisplayDialog("Build Scene", "Build failed — see Console.", "OK");
         }
 
         public static void BakeBatch()
         {
             EditorApplication.Exit(BakeFromFbx() && BuildScene() ? 0 : 1);
         }
+
+        /// <summary>Legacy batch entry used by older docs/scripts.</summary>
+        public static void BuildBatch() => BakeBatch();
 
         /// <summary>
         /// Safe rebake: keep mesh/material hand-edits; refresh LED lights; strip Ring Boundary.

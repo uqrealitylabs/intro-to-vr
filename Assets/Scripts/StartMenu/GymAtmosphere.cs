@@ -1,5 +1,12 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.XR;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace IntroToVR.Boxing
 {
