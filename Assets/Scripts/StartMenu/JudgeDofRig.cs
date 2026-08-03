@@ -155,7 +155,7 @@ namespace IntroToVR.Boxing
             cam.farClipPlane = 120f;
             cam.fieldOfView = 40f;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.02f, 0.025f, 0.04f);
+            cam.backgroundColor = new Color(0.03f, 0.025f, 0.03f);
             EnablePostOn(cam);
             go.SetActive(false);
             return cam;
@@ -185,31 +185,55 @@ namespace IntroToVR.Boxing
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             volume.profile = profile;
 
-            // ~10% soft background blur — fighters stay readable.
+            // ~15% soft scene blur behind the glass menu.
             DepthOfField dof = profile.Add<DepthOfField>(true);
             dof.active = true;
             dof.mode.Override(DepthOfFieldMode.Gaussian);
-            dof.gaussianStart.Override(6f);
-            dof.gaussianEnd.Override(22f);
-            dof.gaussianMaxRadius.Override(0.55f);
+            dof.gaussianStart.Override(4.5f);
+            dof.gaussianEnd.Override(20f);
+            dof.gaussianMaxRadius.Override(1.2f);
             dof.highQualitySampling.Override(true);
+
+            MotionBlur motion = profile.Add<MotionBlur>(true);
+            motion.active = true;
+            motion.mode.Override(MotionBlurMode.CameraOnly);
+            motion.quality.Override(MotionBlurQuality.Medium);
+            motion.intensity.Override(0.15f);
+            motion.clamp.Override(0.05f);
+
+            Tonemapping tone = profile.Add<Tonemapping>(true);
+            tone.active = true;
+            tone.mode.Override(TonemappingMode.ACES);
 
             ColorAdjustments color = profile.Add<ColorAdjustments>(true);
             color.active = true;
-            color.contrast.Override(14f);
-            color.saturation.Override(10f);
-            color.postExposure.Override(0.1f);
+            color.contrast.Override(18f);
+            color.saturation.Override(16f);
+            color.postExposure.Override(0.55f);
+            color.colorFilter.Override(new Color(1f, 0.95f, 0.92f));
+
+            WhiteBalance whiteBalance = profile.Add<WhiteBalance>(true);
+            whiteBalance.active = true;
+            whiteBalance.temperature.Override(12f);
+            whiteBalance.tint.Override(4f);
 
             Bloom bloom = profile.Add<Bloom>(true);
             bloom.active = true;
-            bloom.threshold.Override(0.95f);
-            bloom.intensity.Override(0.45f);
-            bloom.scatter.Override(0.6f);
+            bloom.threshold.Override(0.72f);
+            bloom.intensity.Override(0.85f);
+            bloom.scatter.Override(0.72f);
+            bloom.tint.Override(new Color(1f, 0.9f, 0.95f));
 
             Vignette vignette = profile.Add<Vignette>(true);
             vignette.active = true;
-            vignette.intensity.Override(0.25f);
-            vignette.smoothness.Override(0.4f);
+            vignette.intensity.Override(0.28f);
+            vignette.smoothness.Override(0.45f);
+            vignette.color.Override(new Color(0.05f, 0.02f, 0.03f));
+
+            FilmGrain grain = profile.Add<FilmGrain>(true);
+            grain.active = true;
+            grain.intensity.Override(0.12f);
+            grain.response.Override(0.7f);
         }
 
         void UntagOthers(Camera keep)

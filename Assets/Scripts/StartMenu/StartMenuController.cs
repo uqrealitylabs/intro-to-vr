@@ -21,9 +21,7 @@ namespace IntroToVR.Boxing
         const float k_StickSwipe = 0.65f;
         const float k_MultiTimeScale = 0.5f;
 
-        static readonly List<XRDisplaySubsystem> s_XrDisplays = new();
         static Sprite s_WhiteSprite;
-        static Sprite s_NoiseSprite;
 
         readonly ModeCarousel m_Carousel = new(GameMode.SinglePlayer, GameMode.LocalChallenge);
 
@@ -35,21 +33,32 @@ namespace IntroToVR.Boxing
         MannequinActor m_SoloDummy;
         RectTransform m_Panel;
         RectTransform m_StartButton;
+        RectTransform m_SettingsButton;
+        RectTransform m_SettingsSheet;
         Canvas m_Canvas;
         TMP_Text m_ModeLabel;
         TMP_Text m_DetailLabel;
-        TMP_Text m_HintLabel;
+        TMP_Text m_SwipeLabel;
         Image m_GlassFill;
         Image m_GlassBorder;
         Image m_StartImage;
+        Image m_SettingsImage;
         Image m_StartGlow;
+        Image m_SettingsGlow;
+        ClockwiseBorderHighlight m_StartBorder;
+        ClockwiseBorderHighlight m_SettingsBorder;
+        ClockwiseBorderHighlight m_QuitBorder;
+        PunchableGlassButton m_StartPunch;
+        PunchableGlassButton m_SettingsPunch;
+        PunchableGlassButton m_QuitPunch;
         AiryMenuAnimator m_Airy;
         Vector2 m_DragStart;
         bool m_Dragging;
         bool m_StickLatched;
         bool m_XrConfirmHeld;
         bool m_Started;
-        bool m_Hovering;
+        bool m_SettingsOpen;
+        int m_HoverButton; // 0 none, 1 start, 2 settings, 3 quit
 
         public void Configure(Transform head) => m_Head = head;
 
@@ -60,8 +69,13 @@ namespace IntroToVR.Boxing
 
             AudioClip punch = Resources.Load<AudioClip>("StartMenu/punch");
             m_Environment = StartEnvironmentFactory.Create(transform);
+            CreedMaterialPolish.Apply(m_Environment);
+            LedFixtureDressing.Apply(m_Environment);
             m_Judge = JudgeDofRig.Create(transform, Camera.main);
             m_Judge.BindToGym(m_Environment);
+            GymAtmosphere atmosphere = FindAnyObjectByType<GymAtmosphere>();
+            if (atmosphere != null)
+                atmosphere.BindToEnvironment(m_Environment);
             BuildStaging(punch);
             BuildUi();
             ApplyMode(instant: true);
@@ -82,7 +96,12 @@ namespace IntroToVR.Boxing
             UpdateHoverHighlight();
 
             if (ReadConfirm())
-                Confirm();
+            {
+                if (m_SettingsOpen)
+                    CloseSettings();
+                else
+                    Confirm();
+            }
         }
 
         void BuildStaging(AudioClip punch)
@@ -155,84 +174,150 @@ namespace IntroToVR.Boxing
             scaler.referenceResolution = new Vector2(1920f, 1080f);
 
             Sprite white = WhiteSprite();
-            Sprite noise = NoiseSprite();
+            Sprite rounded = LiquidGlassSprites.RoundedPanel();
+            Sprite pill = LiquidGlassSprites.Pill();
+            Camera blurSource = m_Judge != null ? m_Judge.ActiveCamera : Camera.main;
 
             var panelGo = new GameObject("Liquid Glass Panel", typeof(RectTransform), typeof(CanvasGroup));
             panelGo.transform.SetParent(canvasObject.transform, false);
             m_Panel = panelGo.GetComponent<RectTransform>();
             m_Panel.anchorMin = m_Panel.anchorMax = new Vector2(0.5f, 0.5f);
-            m_Panel.sizeDelta = new Vector2(720f, 460f);
-            m_Panel.anchoredPosition = new Vector2(0f, -90f);
+            m_Panel.sizeDelta = new Vector2(920f, 560f);
+            m_Panel.anchoredPosition = new Vector2(0f, -70f);
 
-            // Frosted layers: deep glass + noise sheen + neon border.
-            m_GlassFill = AddImage(m_Panel, "Glass Fill", white, new Color(0.08f, 0.12f, 0.2f, 0.55f));
-            Stretch(m_GlassFill.rectTransform);
-
-            Image sheen = AddImage(m_Panel, "Glass Sheen", noise, new Color(1f, 1f, 1f, 0.07f));
-            Stretch(sheen.rectTransform);
-
-            m_GlassBorder = AddImage(m_Panel, "Glass Border", white, new Color(0.4f, 0.95f, 1f, 0.55f));
-            RectTransform borderRect = m_GlassBorder.rectTransform;
-            Stretch(borderRect);
-            borderRect.offsetMin = new Vector2(-3f, -3f);
-            borderRect.offsetMax = new Vector2(3f, 3f);
-            m_GlassBorder.transform.SetAsFirstSibling();
-
-            Image inner = AddImage(m_Panel, "Inner Plate", white, new Color(1f, 1f, 1f, 0.04f));
-            RectTransform innerRect = inner.rectTransform;
-            Stretch(innerRect);
-            innerRect.offsetMin = new Vector2(14f, 14f);
-            innerRect.offsetMax = new Vector2(-14f, -14f);
+            MenuSceneBlur.Create(m_Panel, rounded, blurSource);
+            BuildLiquidGlassShell(m_Panel, rounded, out m_GlassFill, out m_GlassBorder);
 
             m_Airy = panelGo.AddComponent<AiryMenuAnimator>();
             m_Airy.Bind(m_Panel);
 
-            CreateLabel(m_Panel, "Eyebrow", "INTRO TO VR", 18f, new Vector2(0f, 175f), out TMP_Text eyebrow);
-            eyebrow.color = new Color(0.7f, 0.95f, 1f, 0.85f);
-            eyebrow.characterSpacing = 8f;
+            CreateFightLabel(
+                m_Panel, "Eyebrow", "INTRO TO VR", 20f, new Vector2(0f, 210f), out TMP_Text eyebrow,
+                840f, new Color(1f, 0.85f, 0.2f), 14f);
+            CreateFightLabel(
+                m_Panel, "Mode", "SOLO", 92f, new Vector2(0f, 115f), out m_ModeLabel,
+                840f, new Color(1f, 0.2f, 0.45f), 18f);
+            CreateFightLabel(
+                m_Panel, "Detail", string.Empty, 28f, new Vector2(0f, 30f), out m_DetailLabel,
+                840f, new Color(0.95f, 0.95f, 0.98f), 6f);
+            CreateFightLabel(
+                m_Panel, "Swipe", "< SWIPE >", 22f, new Vector2(0f, -45f), out m_SwipeLabel,
+                840f, new Color(0.7f, 1f, 1f), 10f);
 
-            CreateLabel(m_Panel, "Mode", "SOLO", 64f, new Vector2(0f, 95f), out m_ModeLabel);
-            m_ModeLabel.fontStyle = FontStyles.Bold;
+            CreateGlassButton(
+                m_Panel, pill, white, "Start", "START", new Vector2(-190f, -175f),
+                out m_StartButton, out m_StartImage, out m_StartGlow, out m_StartBorder, out m_StartPunch);
+            CreateGlassButton(
+                m_Panel, pill, white, "Settings", "SETTINGS", new Vector2(190f, -175f),
+                out m_SettingsButton, out m_SettingsImage, out m_SettingsGlow, out m_SettingsBorder,
+                out m_SettingsPunch);
 
-            CreateLabel(m_Panel, "Detail", string.Empty, 22f, new Vector2(0f, 25f), out m_DetailLabel);
-            m_DetailLabel.color = new Color(0.85f, 0.92f, 1f, 0.9f);
+            BuildSettingsSheet(canvasObject.transform, rounded, pill, white, blurSource);
+        }
 
-            CreateLabel(m_Panel, "Hint", string.Empty, 18f, new Vector2(0f, -35f), out m_HintLabel);
-            m_HintLabel.color = new Color(0.75f, 0.82f, 0.95f, 0.75f);
+        static void BuildLiquidGlassShell(RectTransform host, Sprite rounded, out Image fill, out Image rim)
+        {
+            // Clean liquid glass — no noise grain. Soft rim + clear body + top highlight.
+            rim = AddImage(host, "Glass Rim", rounded, new Color(1f, 1f, 1f, 0.45f));
+            rim.type = Image.Type.Sliced;
+            Stretch(rim.rectTransform);
+            rim.rectTransform.offsetMin = new Vector2(-6f, -6f);
+            rim.rectTransform.offsetMax = new Vector2(6f, 6f);
 
-            CreateLabel(m_Panel, "Swipe", "‹  swipe  ›", 20f, new Vector2(0f, -80f), out TMP_Text swipe);
-            swipe.color = new Color(1f, 1f, 1f, 0.45f);
+            fill = AddImage(host, "Glass Fill", rounded, new Color(0.55f, 0.75f, 0.95f, 0.1f));
+            fill.type = Image.Type.Sliced;
+            Stretch(fill.rectTransform);
 
-            // Glow behind START.
-            var glowGo = new GameObject("Start Glow", typeof(RectTransform), typeof(Image));
-            glowGo.transform.SetParent(m_Panel, false);
-            m_StartGlow = glowGo.GetComponent<Image>();
-            m_StartGlow.sprite = white;
-            m_StartGlow.color = new Color(1f, 0.35f, 0.5f, 0.25f);
-            RectTransform glowRect = m_StartGlow.rectTransform;
+            Image depth = AddImage(host, "Glass Depth", rounded, new Color(0.05f, 0.08f, 0.14f, 0.18f));
+            depth.type = Image.Type.Sliced;
+            Stretch(depth.rectTransform);
+            depth.rectTransform.offsetMin = new Vector2(8f, 8f);
+            depth.rectTransform.offsetMax = new Vector2(-8f, -8f);
+
+            Image sheen = AddImage(host, "Glass Sheen", rounded, new Color(1f, 1f, 1f, 0.22f));
+            sheen.type = Image.Type.Sliced;
+            RectTransform sheenRect = sheen.rectTransform;
+            sheenRect.anchorMin = new Vector2(0.05f, 0.58f);
+            sheenRect.anchorMax = new Vector2(0.95f, 0.96f);
+            sheenRect.offsetMin = Vector2.zero;
+            sheenRect.offsetMax = Vector2.zero;
+        }
+
+        void BuildSettingsSheet(
+            Transform canvas, Sprite rounded, Sprite pill, Sprite white, Camera blurSource)
+        {
+            var sheetGo = new GameObject("Settings Sheet", typeof(RectTransform), typeof(CanvasGroup));
+            sheetGo.transform.SetParent(canvas, false);
+            m_SettingsSheet = sheetGo.GetComponent<RectTransform>();
+            m_SettingsSheet.anchorMin = m_SettingsSheet.anchorMax = new Vector2(0.5f, 0.5f);
+            m_SettingsSheet.sizeDelta = new Vector2(520f, 340f);
+            m_SettingsSheet.anchoredPosition = Vector2.zero;
+            sheetGo.SetActive(false);
+
+            MenuSceneBlur.Create(m_SettingsSheet, rounded, blurSource);
+            BuildLiquidGlassShell(m_SettingsSheet, rounded, out _, out _);
+
+            CreateFightLabel(
+                m_SettingsSheet, "Sheet Title", "SETTINGS", 52f, new Vector2(0f, 100f), out TMP_Text title,
+                480f, new Color(1f, 0.85f, 0.2f), 12f);
+            CreateFightLabel(
+                m_SettingsSheet, "Sheet Hint", "ESC TO CLOSE", 18f, new Vector2(0f, 40f), out _,
+                480f, new Color(0.75f, 0.9f, 1f), 8f);
+
+            CreateGlassButton(
+                m_SettingsSheet, pill, white, "Quit", "QUIT", new Vector2(0f, -70f),
+                out RectTransform quitButton, out Image quitImage, out Image _, out m_QuitBorder,
+                out m_QuitPunch);
+            quitButton.name = "Quit Button";
+            quitImage.color = new Color(1f, 0.25f, 0.4f, 0.32f);
+            quitButton.sizeDelta = new Vector2(300f, 90f);
+        }
+
+        static void CreateGlassButton(
+            Transform parent, Sprite pill, Sprite white, string name, string label, Vector2 anchored,
+            out RectTransform button, out Image image, out Image glow, out ClockwiseBorderHighlight border,
+            out PunchableGlassButton punch)
+        {
+            var glowGo = new GameObject(name + " Glow", typeof(RectTransform), typeof(Image));
+            glowGo.transform.SetParent(parent, false);
+            glow = glowGo.GetComponent<Image>();
+            glow.sprite = pill;
+            glow.type = Image.Type.Sliced;
+            glow.color = new Color(1f, 1f, 1f, 0.14f);
+            glow.raycastTarget = false;
+            RectTransform glowRect = glow.rectTransform;
             glowRect.anchorMin = glowRect.anchorMax = new Vector2(0.5f, 0.5f);
-            glowRect.sizeDelta = new Vector2(340f, 100f);
-            glowRect.anchoredPosition = new Vector2(0f, -155f);
+            glowRect.sizeDelta = new Vector2(310f, 118f);
+            glowRect.anchoredPosition = anchored;
 
-            GameObject button = new GameObject("Start Button", typeof(RectTransform), typeof(Image));
-            button.transform.SetParent(m_Panel, false);
-            m_StartButton = button.GetComponent<RectTransform>();
-            m_StartButton.anchorMin = m_StartButton.anchorMax = new Vector2(0.5f, 0.5f);
-            m_StartButton.sizeDelta = new Vector2(300f, 78f);
-            m_StartButton.anchoredPosition = new Vector2(0f, -155f);
-            m_StartImage = button.GetComponent<Image>();
-            m_StartImage.sprite = white;
-            m_StartImage.color = new Color(1f, 0.3f, 0.45f, 0.85f);
+            var buttonGo = new GameObject(name + " Button", typeof(RectTransform), typeof(Image));
+            buttonGo.transform.SetParent(parent, false);
+            button = buttonGo.GetComponent<RectTransform>();
+            button.anchorMin = button.anchorMax = new Vector2(0.5f, 0.5f);
+            button.sizeDelta = new Vector2(290f, 96f);
+            button.anchoredPosition = anchored;
+            image = buttonGo.GetComponent<Image>();
+            image.sprite = pill;
+            image.type = Image.Type.Sliced;
+            image.color = new Color(0.7f, 0.9f, 1f, 0.26f);
+            image.raycastTarget = true;
 
-            var labelGo = new GameObject("Start Label", typeof(RectTransform), typeof(TextMeshProUGUI));
-            labelGo.transform.SetParent(button.transform, false);
-            TextMeshProUGUI startLabel = labelGo.GetComponent<TextMeshProUGUI>();
-            startLabel.text = "START";
-            startLabel.fontSize = 36f;
-            startLabel.fontStyle = FontStyles.Bold;
-            startLabel.alignment = TextAlignmentOptions.Center;
-            startLabel.color = Color.white;
-            Stretch(startLabel.rectTransform);
+            // Raised glass pad lip so it reads as a punchable plate on the panel.
+            Image lip = AddImage(button, "Pad Lip", pill, new Color(1f, 1f, 1f, 0.2f));
+            lip.type = Image.Type.Sliced;
+            Stretch(lip.rectTransform);
+            lip.rectTransform.offsetMin = new Vector2(4f, 4f);
+            lip.rectTransform.offsetMax = new Vector2(-4f, -4f);
+
+            var labelGo = new GameObject(name + " Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            labelGo.transform.SetParent(buttonGo.transform, false);
+            TextMeshProUGUI tmp = labelGo.GetComponent<TextMeshProUGUI>();
+            StyleFightText(tmp, label, 40f, Color.white, 10f);
+            tmp.raycastTarget = false;
+            Stretch(tmp.rectTransform);
+
+            border = ClockwiseBorderHighlight.Attach(button, white);
+            punch = PunchableGlassButton.Attach(button);
         }
 
         void ApplyMode(bool instant)
@@ -264,23 +349,39 @@ namespace IntroToVR.Boxing
             if (m_DetailLabel != null)
             {
                 m_DetailLabel.text = solo
-                    ? "Practice punching the bag on the rooftop"
-                    : "Two boxers in a slow-motion fight · 0.5×";
+                    ? "Practice Punching before the big day"
+                    : "Showdown time";
             }
 
-            if (m_HintLabel != null)
+            if (m_SwipeLabel != null)
+                m_SwipeLabel.text = "< SWIPE >";
+
+            if (m_ModeLabel != null)
+                StyleFightText(m_ModeLabel, m_ModeLabel.text, m_ModeLabel.fontSize, accent, 18f);
+            if (m_DetailLabel != null)
             {
-                m_HintLabel.text = IsXrRunning()
-                    ? "Stick ← → · Trigger to play"
-                    : "Swipe / ← → · Click or Space to play";
+                StyleFightText(
+                    m_DetailLabel, m_DetailLabel.text, m_DetailLabel.fontSize,
+                    new Color(0.95f, 0.95f, 0.98f), 6f);
             }
 
             if (m_GlassBorder != null)
                 m_GlassBorder.color = new Color(accent.r, accent.g, accent.b, 0.55f);
+            if (m_GlassFill != null)
+                m_GlassFill.color = new Color(
+                    Mathf.Lerp(0.55f, accent.r, 0.35f),
+                    Mathf.Lerp(0.75f, accent.g, 0.35f),
+                    Mathf.Lerp(0.95f, accent.b, 0.35f),
+                    0.12f);
+
             if (m_StartImage != null)
-                m_StartImage.color = new Color(accent.r, accent.g, accent.b, 0.88f);
+                m_StartImage.color = new Color(accent.r, accent.g, accent.b, 0.34f);
             if (m_StartGlow != null)
-                m_StartGlow.color = new Color(accent.r, accent.g, accent.b, 0.28f);
+                m_StartGlow.color = new Color(accent.r, accent.g, accent.b, 0.2f);
+            if (m_SettingsImage != null)
+                m_SettingsImage.color = new Color(0.55f, 0.9f, 1f, 0.28f);
+            if (m_SettingsGlow != null)
+                m_SettingsGlow.color = new Color(0.6f, 1f, 1f, 0.12f);
 
             if (!instant)
                 m_Airy?.Pulse();
@@ -288,27 +389,59 @@ namespace IntroToVR.Boxing
 
         void UpdateHoverHighlight()
         {
-            m_Hovering = IsHoveringStartButton();
-            if (m_StartButton != null)
-                m_StartButton.localScale = Vector3.one * (m_Hovering ? 1.08f : 1f);
+            m_HoverButton = ResolveHoverButton();
+            m_StartBorder?.SetActive(m_HoverButton == 1);
+            m_SettingsBorder?.SetActive(m_HoverButton == 2);
+            m_QuitBorder?.SetActive(m_HoverButton == 3);
+            m_StartPunch?.SetHighlighted(m_HoverButton == 1);
+            m_SettingsPunch?.SetHighlighted(m_HoverButton == 2);
+            m_QuitPunch?.SetHighlighted(m_HoverButton == 3);
             if (m_StartGlow != null)
-                m_StartGlow.rectTransform.localScale = Vector3.one * (m_Hovering ? 1.12f : 1f);
+                m_StartGlow.rectTransform.localScale = Vector3.one * (m_HoverButton == 1 ? 1.08f : 1f);
+            if (m_SettingsGlow != null)
+                m_SettingsGlow.rectTransform.localScale = Vector3.one * (m_HoverButton == 2 ? 1.08f : 1f);
         }
 
-        bool IsHoveringStartButton()
+        int ResolveHoverButton()
         {
-            if (m_StartButton == null)
-                return false;
+            if (!TryScreenPointer(out Vector2 screen))
+                return 0;
 
-            Vector2 screen;
+            if (m_SettingsOpen)
+            {
+                RectTransform quit = FindQuitButton();
+                if (quit != null && RectTransformUtility.RectangleContainsScreenPoint(quit, screen, null))
+                    return 3;
+                return 0;
+            }
+
+            if (m_StartButton != null
+                && RectTransformUtility.RectangleContainsScreenPoint(m_StartButton, screen, null))
+                return 1;
+            if (m_SettingsButton != null
+                && RectTransformUtility.RectangleContainsScreenPoint(m_SettingsButton, screen, null))
+                return 2;
+            return 0;
+        }
+
+        RectTransform FindQuitButton()
+        {
+            if (m_SettingsSheet == null)
+                return null;
+            Transform t = m_SettingsSheet.Find("Quit Button");
+            return t != null ? t as RectTransform : null;
+        }
+
+        static bool TryScreenPointer(out Vector2 screen)
+        {
+            screen = default;
             if (Mouse.current != null)
+            {
                 screen = Mouse.current.position.ReadValue();
-            else if (m_Judge != null && m_Judge.ActiveCamera != null)
-                screen = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-            else
-                return false;
+                return true;
+            }
 
-            return RectTransformUtility.RectangleContainsScreenPoint(m_StartButton, screen, null);
+            return false;
         }
 
         void ReadKeyboard()
@@ -316,10 +449,25 @@ namespace IntroToVR.Boxing
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null)
                 return;
+
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                if (m_SettingsOpen)
+                    CloseSettings();
+                else
+                    OpenSettings();
+                return;
+            }
+
+            if (m_SettingsOpen)
+                return;
+
             if (keyboard.leftArrowKey.wasPressedThisFrame)
                 Swipe(-1);
             else if (keyboard.rightArrowKey.wasPressedThisFrame)
                 Swipe(1);
+            else if (keyboard.mKey.wasPressedThisFrame)
+                OpenSettings();
         }
 
         void ReadMouseGesture()
@@ -338,14 +486,35 @@ namespace IntroToVR.Boxing
 
             m_Dragging = false;
             float deltaX = mouse.position.ReadValue().x - m_DragStart.x;
-            if (Mathf.Abs(deltaX) >= k_MouseSwipePixels)
+            if (!m_SettingsOpen && Mathf.Abs(deltaX) >= k_MouseSwipePixels)
             {
                 Swipe(deltaX < 0f ? 1 : -1);
                 return;
             }
 
-            if (m_Hovering)
+            int hover = ResolveHoverButton();
+            if (m_SettingsOpen)
+            {
+                if (hover == 3)
+                {
+                    m_QuitPunch?.PulsePunch();
+                    QuitApp();
+                }
+                else if (hover == 0)
+                    CloseSettings();
+                return;
+            }
+
+            if (hover == 1)
+            {
+                m_StartPunch?.PulsePunch();
                 Confirm();
+            }
+            else if (hover == 2)
+            {
+                m_SettingsPunch?.PulsePunch();
+                OpenSettings();
+            }
         }
 
         void ReadXrStick()
@@ -415,13 +584,43 @@ namespace IntroToVR.Boxing
 
         void Swipe(int direction)
         {
+            if (m_SettingsOpen)
+                return;
             m_Carousel.Move(direction);
             ApplyMode(instant: false);
         }
 
+        void OpenSettings()
+        {
+            if (m_Started || m_SettingsSheet == null)
+                return;
+            m_SettingsOpen = true;
+            m_SettingsSheet.gameObject.SetActive(true);
+            if (m_Panel != null)
+                m_Panel.gameObject.SetActive(false);
+        }
+
+        void CloseSettings()
+        {
+            m_SettingsOpen = false;
+            if (m_SettingsSheet != null)
+                m_SettingsSheet.gameObject.SetActive(false);
+            if (m_Panel != null)
+                m_Panel.gameObject.SetActive(true);
+        }
+
+        static void QuitApp()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
         void Confirm()
         {
-            if (m_Started)
+            if (m_Started || m_SettingsOpen)
                 return;
 
             m_Started = true;
@@ -432,19 +631,6 @@ namespace IntroToVR.Boxing
                 ? SoloSceneName
                 : MultiplayerSceneName;
             SceneManager.LoadScene(scene);
-        }
-
-        static bool IsXrRunning()
-        {
-            s_XrDisplays.Clear();
-            SubsystemManager.GetSubsystems(s_XrDisplays);
-            foreach (XRDisplaySubsystem display in s_XrDisplays)
-            {
-                if (display.running)
-                    return true;
-            }
-
-            return false;
         }
 
         static Image AddImage(Transform parent, string name, Sprite sprite, Color color)
@@ -472,31 +658,6 @@ namespace IntroToVR.Boxing
             return s_WhiteSprite;
         }
 
-        static Sprite NoiseSprite()
-        {
-            if (s_NoiseSprite != null)
-                return s_NoiseSprite;
-            const int size = 64;
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Repeat,
-            };
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float n = Mathf.PerlinNoise(x * 0.35f, y * 0.35f);
-                    tex.SetPixel(x, y, new Color(n, n, n, 1f));
-                }
-            }
-
-            tex.Apply(false, true);
-            s_NoiseSprite = Sprite.Create(
-                tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
-            return s_NoiseSprite;
-        }
-
         static void Stretch(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;
@@ -505,21 +666,45 @@ namespace IntroToVR.Boxing
             rect.offsetMax = Vector2.zero;
         }
 
-        static void CreateLabel(
-            Transform parent, string name, string text, float size, Vector2 anchored, out TMP_Text label)
+        static void CreateFightLabel(
+            Transform parent, string name, string text, float size, Vector2 anchored, out TMP_Text label,
+            float width, Color neon, float tracking)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
             go.transform.SetParent(parent, false);
             TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
-            tmp.text = text;
-            tmp.fontSize = size;
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = Color.white;
+            StyleFightText(tmp, text, size, neon, tracking);
             RectTransform rect = tmp.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = anchored;
-            rect.sizeDelta = new Vector2(660f, 80f);
+            rect.sizeDelta = new Vector2(width, size + 36f);
             label = tmp;
+        }
+
+        static void StyleFightText(TMP_Text tmp, string text, float size, Color neon, float tracking)
+        {
+            tmp.text = (text ?? string.Empty).ToUpperInvariant();
+            tmp.fontSize = size;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = neon;
+            tmp.characterSpacing = tracking;
+            tmp.enableWordWrapping = true;
+            tmp.overflowMode = TextOverflowModes.Overflow;
+            tmp.outlineWidth = 0.22f;
+            tmp.outlineColor = new Color(0f, 0f, 0f, 0.85f);
+            // Heavy black underlay + colored face = Fight Club poster / neon club card.
+            tmp.fontMaterial = tmp.fontMaterial;
+            Material mat = tmp.fontMaterial;
+            if (mat != null && mat.HasProperty("_UnderlayColor"))
+            {
+                mat.EnableKeyword("UNDERLAY_ON");
+                mat.SetColor("_UnderlayColor", new Color(neon.r, neon.g, neon.b, 0.55f));
+                mat.SetFloat("_UnderlayOffsetX", 0.6f);
+                mat.SetFloat("_UnderlayOffsetY", -0.6f);
+                mat.SetFloat("_UnderlayDilate", 0.4f);
+                mat.SetFloat("_UnderlaySoftness", 0.35f);
+            }
         }
     }
 }

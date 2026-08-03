@@ -9,9 +9,8 @@ using UnityEngine.SceneManagement;
 namespace IntroToVR.Boxing.Editor
 {
     /// <summary>
-    /// Imports Creed Rooftop FBX into StartMenu prefab + scene.
-    /// Menu: IntroToVR → Bake Creed Rooftop Prefab
-    /// Also auto-bakes when Temp/creed-rooftop-bake.request exists (open-editor path).
+    /// Creed Rooftop prefab tools.
+    /// Prefer Refresh Dressing after hand-edits; full FBX rebuild wipes them.
     /// </summary>
     public static class CreedRooftopBaker
     {
@@ -21,7 +20,6 @@ namespace IntroToVR.Boxing.Editor
         const string k_Scene = "Assets/Scenes/StartMenu.unity";
         const string k_Request = "Temp/creed-rooftop-bake.request";
         const string k_Done = "Temp/creed-rooftop-bake.done";
-
         [InitializeOnLoadMethod]
         static void AutoBakeFromRequest()
         {
@@ -43,15 +41,15 @@ namespace IntroToVR.Boxing.Editor
             try
             {
                 AssetDatabase.Refresh();
-                // Prefab only — never auto-rewrite StartMenu.unity (scene is authored/checked in).
-                bool ok = Bake();
+                // Keep hand-edits: refresh dressing when prefab exists; full FBX only if missing.
+                bool ok = missingPrefab ? BakeFromFbx() : RefreshDressing();
                 if (File.Exists(k_Request))
                     File.Delete(k_Request);
                 File.WriteAllText(k_Done, ok
                     ? "ok " + DateTime.UtcNow.ToString("o")
                     : "fail " + DateTime.UtcNow.ToString("o"));
                 Debug.Log(ok
-                    ? "Creed Rooftop auto-bake finished (prefab)."
+                    ? "Creed Rooftop auto-bake finished."
                     : "Creed Rooftop auto-bake failed — see Console.");
             }
             catch (Exception ex)
@@ -61,13 +59,34 @@ namespace IntroToVR.Boxing.Editor
             }
         }
 
-        [MenuItem("IntroToVR/Bake Creed Rooftop Prefab")]
+        [MenuItem("IntroToVR/Refresh Creed Rooftop Dressing")]
+        public static void RefreshDressingFromMenu()
+        {
+                if (RefreshDressing())
+                EditorUtility.DisplayDialog(
+                    "Creed Rooftop",
+                    "Refreshed LED lights on existing prefab.\nHand-edits kept.\n\n" + k_Prefab,
+                    "OK");
+            else
+                EditorUtility.DisplayDialog("Creed Rooftop", "Refresh failed — see Console.", "OK");
+        }
+
+        [MenuItem("IntroToVR/Rebuild Creed Rooftop From FBX (wipes hand-edits)")]
         public static void BakeFromMenu()
         {
-            if (Bake())
-                EditorUtility.DisplayDialog("Creed Rooftop", "Baked " + k_Prefab, "OK");
+            if (!EditorUtility.DisplayDialog(
+                    "Rebuild from FBX?",
+                    "This deletes the current CreedRooftop prefab and rebuilds it from the FBX.\n\n"
+                    + "Your hand-edits (materials, ArenaRing_RopesPads, etc.) will be lost.\n\n"
+                    + "Use “Refresh Creed Rooftop Dressing” if you only need LED lights.",
+                    "Rebuild anyway",
+                    "Cancel"))
+                return;
+
+            if (BakeFromFbx())
+                EditorUtility.DisplayDialog("Creed Rooftop", "Rebuilt " + k_Prefab, "OK");
             else
-                EditorUtility.DisplayDialog("Creed Rooftop", "Bake failed — see Console.", "OK");
+                EditorUtility.DisplayDialog("Creed Rooftop", "Rebuild failed — see Console.", "OK");
         }
 
         [MenuItem("IntroToVR/Build Start Menu Scene")]
@@ -81,10 +100,56 @@ namespace IntroToVR.Boxing.Editor
 
         public static void BakeBatch()
         {
-            EditorApplication.Exit(Bake() && BuildScene() ? 0 : 1);
+            EditorApplication.Exit(BakeFromFbx() && BuildScene() ? 0 : 1);
         }
 
-        public static bool Bake()
+        /// <summary>
+        /// Safe rebake: keep mesh/material hand-edits; refresh LED lights; strip Ring Boundary.
+        /// </summary>
+        public static bool RefreshDressing()
+        {
+            if (!File.Exists(k_Prefab))
+            {
+                Debug.LogWarning("No prefab yet — running full FBX rebuild.");
+                return BakeFromFbx();
+            }
+
+            GameObject root = PrefabUtility.LoadPrefabContents(k_Prefab);
+            try
+            {
+                if (root.GetComponent<StartEnvironmentRoot>() == null)
+                    root.AddComponent<StartEnvironmentRoot>();
+
+                StripRingBoundary(root);
+                LedFixtureDressing.Apply(root);
+
+                PrefabUtility.SaveAsPrefabAsset(root, k_Prefab);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+
+            Directory.CreateDirectory("Assets/Resources/StartMenu");
+            if (!AssetDatabase.CopyAsset(k_Prefab, k_ResourcesPrefab))
+            {
+                // CopyAsset fails if destination exists — replace.
+                AssetDatabase.DeleteAsset(k_ResourcesPrefab);
+                if (!AssetDatabase.CopyAsset(k_Prefab, k_ResourcesPrefab))
+                {
+                    Debug.LogError("Failed to sync " + k_ResourcesPrefab);
+                    return false;
+                }
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("Creed Rooftop dressing refreshed (hand-edits kept): " + k_Prefab);
+            return true;
+        }
+
+        /// <summary>Destructive: instantiate FBX from scratch.</summary>
+        public static bool BakeFromFbx()
         {
             if (!File.Exists(k_Fbx))
             {
@@ -114,19 +179,27 @@ namespace IntroToVR.Boxing.Editor
             foreach (Collider col in instance.GetComponentsInChildren<Collider>())
                 UnityEngine.Object.DestroyImmediate(col);
 
+            // Geometry extras only — never CreedMaterialPolish (pinks the prefab).
+            LedFixtureDressing.Apply(instance);
+
             PrefabUtility.SaveAsPrefabAsset(instance, k_Prefab);
             PrefabUtility.SaveAsPrefabAsset(instance, k_ResourcesPrefab);
             UnityEngine.Object.DestroyImmediate(instance);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("Creed Rooftop prefab ready: " + k_Prefab);
+            Debug.Log("Creed Rooftop prefab rebuilt from FBX: " + k_Prefab);
             return true;
         }
 
+        // Back-compat for older call sites / request file.
+        public static bool Bake() => BakeFromFbx();
+
         public static bool BuildScene()
         {
-            if (!Bake())
+            if (!File.Exists(k_Prefab) && !BakeFromFbx())
+                return false;
+            if (!RefreshDressing())
                 return false;
 
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(k_Prefab);
@@ -136,11 +209,11 @@ namespace IntroToVR.Boxing.Editor
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.08f, 0.09f, 0.14f);
+            RenderSettings.ambientLight = new Color(0.12f, 0.09f, 0.08f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.02f, 0.03f, 0.06f);
-            RenderSettings.fogDensity = 0.02f;
+            RenderSettings.fogColor = new Color(0.04f, 0.035f, 0.04f);
+            RenderSettings.fogDensity = 0.014f;
 
             GameObject env = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             env.name = "CreedRooftop";
@@ -170,6 +243,13 @@ namespace IntroToVR.Boxing.Editor
             bool saved = EditorSceneManager.SaveScene(scene, k_Scene);
             AssetDatabase.SaveAssets();
             return saved;
+        }
+
+        static void StripRingBoundary(GameObject root)
+        {
+            Transform existing = root.transform.Find("Ring Boundary");
+            if (existing != null)
+                UnityEngine.Object.DestroyImmediate(existing.gameObject);
         }
 
         static void ConfigureFbxImporter(string path)
