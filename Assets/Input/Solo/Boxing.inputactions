@@ -1,0 +1,34 @@
+{
+    "name": "Boxing",
+    "maps": [
+        {
+            "name": "Boxing",
+            "id": "bf384cfe-46ea-45fa-9dde-905f66c92ca9",
+            "actions": [
+                { "name": "Left Jab", "type": "Button", "id": "9e401672-b111-4c8e-9fa8-35165abf8745", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Left Hook", "type": "Button", "id": "a9dcb18f-e13d-4864-b399-2cf11a96711d", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Left Uppercut", "type": "Button", "id": "fb4590a7-d08a-4bfc-b39f-adca87500f9a", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Right Jab", "type": "Button", "id": "06622662-8bde-4a30-8217-f2cd82874924", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Right Hook", "type": "Button", "id": "89d7dac9-321e-4725-862f-6979eae0985c", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Right Uppercut", "type": "Button", "id": "de8a22e6-1f02-48ef-9e9d-55d8fc8a5806", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+            ],
+            "bindings": [
+                { "name": "", "id": "d9859146-c923-4418-b548-2e2ba2f87c72", "path": "<Keyboard>/a", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Left Jab", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "d6f58173-c5dd-4599-ac4f-9c62e3394587", "path": "<Keyboard>/s", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Left Hook", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "00b11d51-55f0-4408-8bea-413946b09320", "path": "<Keyboard>/d", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Left Uppercut", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "61d75048-cecf-48ae-9010-fc6b396e5324", "path": "<Keyboard>/j", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Right Jab", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "e48d17c0-593d-429f-b912-b43f5326fe6a", "path": "<Keyboard>/k", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Right Hook", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "27847271-76be-4f00-9b52-146f9e10365b", "path": "<Keyboard>/l", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Right Uppercut", "isComposite": false, "isPartOfComposite": false }
+            ]
+        }
+    ],
+    "controlSchemes": [
+        {
+            "name": "Keyboard",
+            "bindingGroup": "Keyboard",
+            "devices": [
+                { "devicePath": "<Keyboard>", "isOptional": false, "isOR": false }
+            ]
+        }
+    ]
+}
