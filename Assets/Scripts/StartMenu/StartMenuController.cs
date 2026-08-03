@@ -255,7 +255,7 @@ namespace IntroToVR.Boxing
             panelGo.transform.SetParent(canvasObject.transform, false);
             m_Panel = panelGo.GetComponent<RectTransform>();
             m_Panel.anchorMin = m_Panel.anchorMax = new Vector2(0.5f, 0.5f);
-            m_Panel.sizeDelta = new Vector2(960f, 860f);
+            m_Panel.sizeDelta = new Vector2(960f, 920f);
             m_Panel.anchoredPosition = Vector2.zero;
 
             MenuSceneBlur.Create(m_Panel, rounded, blurSource);
@@ -288,7 +288,7 @@ namespace IntroToVR.Boxing
 
             // Vertical stack: Start → Settings → Quit (one line of padding above Start).
             const float btnX = 0f;
-            const float btnStartY = -128f;
+            const float btnStartY = -116f;
             const float btnStep = -130f;
             CreateGlassButton(
                 m_Panel, pill, white, "Start", "START", new Vector2(btnX, btnStartY),
