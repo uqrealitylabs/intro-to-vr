@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 78cc3a5f80a4c8b489591d8996313d08
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 303269
+  packageName: 'GameDev Essential Kit - Mannequin [Free Edition]'
+  packageVersion: v1.0.0
+  assetPath: Assets/ThirdParty/Mannequin/Material/Mannequin_Man.mat
+  uploadId: 749409
