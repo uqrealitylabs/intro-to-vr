@@ -1,0 +1,64 @@
+{
+  "tracks": [
+    {
+      "title": "Eye Of The Tiger",
+      "artist": "Survivor",
+      "url": "https://soundcloud.com/cleopatra-recs/eye-of-the-tiger"
+    },
+    {
+      "title": "Gym Beast Mode",
+      "artist": "Gym Mix",
+      "url": "https://soundcloud.com/tags/gym"
+    },
+    {
+      "title": "Heavy Bag Session",
+      "artist": "Gym Mix",
+      "url": "https://soundcloud.com/tags/boxing"
+    },
+    {
+      "title": "Cardio Burn",
+      "artist": "Gym Mix",
+      "url": "https://soundcloud.com/tags/cardio"
+    },
+    {
+      "title": "Power Lifting",
+      "artist": "Gym Mix",
+      "url": "https://soundcloud.com/tags/powerlifting"
+    },
+    {
+      "title": "Ring Walk",
+      "artist": "Gym Mix",
+      "url": "https://soundcloud.com/tags/ringwalk"
+    },
+    {
+      "title": "Sparring Tempo",
+      "artist": "Gym Mix",
+      "url": "https://soundcloud.com/tags/workout"
+    },
+    {
+      "title": "Late Night Grind",
+      "artist": "Gym Mix",
+      "url": "https://soundcloud.com/tags/gym-motivation"
+    },
+    {
+      "title": "Fight Night",
+      "artist": "Gym Mix",
+      "url": "https://soundcloud.com/tags/fight-night"
+    },
+    {
+      "title": "Warmup Loops",
+      "artist": "Gym Mix",
+      "url": "https://soundcloud.com/tags/warmup"
+    },
+    {
+      "title": "Coach's Playlist",
+      "artist": "Gym Mix",
+      "url": "https://soundcloud.com/tags/training"
+    },
+    {
+      "title": "Roadwork",
+      "artist": "Gym Mix",
+      "url": "https://soundcloud.com/tags/running"
+    }
+  ]
+}
