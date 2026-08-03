@@ -1,0 +1,33 @@
+name: Maintenance task
+description: Track bounded documentation, CI, release, dependency, or QA work.
+title: '[task] '
+labels:
+  - maintenance
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: State the exact files, systems, or devices in scope.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Change is complete
+        - [ ] Verification command and result are recorded
+        - [ ] Remaining risk is named
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and blockers
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification plan
+    validations:
+      required: true

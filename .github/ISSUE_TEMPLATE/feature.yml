@@ -1,0 +1,45 @@
+name: Feature request
+description: Propose a player or workshop outcome, not an implementation for its own sake.
+title: '[feature] '
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who is blocked, and what can they not do today?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Observable result
+        - [ ] Failure or accessibility state
+        - [ ] Verification evidence
+    validations:
+      required: true
+  - type: textarea
+    id: exclusions
+    attributes:
+      label: Exclusions and risks
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: Required platforms
+      multiple: true
+      options:
+        - Keyboard PC
+        - PC VR
+        - Android VR
+        - Workshop documentation
+    validations:
+      required: true

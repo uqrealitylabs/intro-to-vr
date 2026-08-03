@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Workshop guide
+    url: https://github.com/uqrealitylabs/intro-to-vr/tree/main/Docs
+    about: Check setup, wiring, and troubleshooting before filing an issue.
