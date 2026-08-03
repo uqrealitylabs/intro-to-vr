@@ -281,18 +281,26 @@ namespace IntroToVR.Boxing
             StyleNeonText(m_ModeLabel, "SOLO", k_SubtitleSize, NeonRed, 2f);
 
             CreateFightLabel(
-                m_Panel, "Detail", string.Empty, k_DetailSize, new Vector2(0f, -36f), out m_DetailLabel,
+                m_Panel, "Detail", string.Empty, k_DetailSize, new Vector2(0f, 8f), out m_DetailLabel,
                 840f, new Color(0.9f, 0.92f, 0.96f), 2f);
             m_DetailLabel.richText = true;
             m_DetailRestScale = m_DetailLabel.rectTransform.localScale;
 
+            // Vertical stack: Start → Settings → Quit (one line of padding above Start).
+            const float btnX = 0f;
+            const float btnStartY = -128f;
+            const float btnStep = -130f;
             CreateGlassButton(
-                m_Panel, pill, white, "Start", "START", new Vector2(-190f, -178f),
+                m_Panel, pill, white, "Start", "START", new Vector2(btnX, btnStartY),
                 out m_StartButton, out m_StartImage, out m_StartGlow, out m_StartBorder, out m_StartPunch);
             CreateGlassButton(
-                m_Panel, pill, white, "Settings", "SETTINGS", new Vector2(190f, -178f),
+                m_Panel, pill, white, "Settings", "SETTINGS", new Vector2(btnX, btnStartY + btnStep),
                 out m_SettingsButton, out m_SettingsImage, out m_SettingsGlow, out m_SettingsBorder,
                 out m_SettingsPunch);
+            CreateGlassButton(
+                m_Panel, pill, white, "Quit", "QUIT", new Vector2(btnX, btnStartY + btnStep * 2f),
+                out m_QuitButton, out m_QuitImage, out m_QuitGlow, out m_QuitBorder, out m_QuitPunch);
+            m_QuitButton.name = "Quit Button";
 
             BuildSettingsSheet(canvasObject.transform, rounded, pill, white, blurSource);
 
@@ -313,7 +321,7 @@ namespace IntroToVR.Boxing
             card.anchorMin = card.anchorMax = new Vector2(0.5f, 0.5f);
             // At least 10% smaller than the prior 980×360 plate.
             card.sizeDelta = new Vector2(862f, 316f);
-            card.anchoredPosition = new Vector2(0f, 188f);
+            card.anchoredPosition = new Vector2(0f, 250f);
 
             // Single plate — soft pink/blue swapped in ApplyMode.
             m_TitleCardPlate = AddImage(card, "Title Plate", rounded, CardSoloPink);
@@ -773,6 +781,7 @@ namespace IntroToVR.Boxing
 
             TintModeButton(m_StartImage, m_StartGlow, m_StartButton, modeNeon);
             TintModeButton(m_SettingsImage, m_SettingsGlow, m_SettingsButton, modeNeon);
+            TintModeButton(m_QuitImage, m_QuitGlow, m_QuitButton, modeNeon, danger: true);
 
             // Settings chrome stays electric blue regardless of Solo/Multi.
             if (m_SettingsGlassBorder != null)
@@ -785,6 +794,7 @@ namespace IntroToVR.Boxing
 
             m_StartBorder?.SetTint(modeNeon);
             m_SettingsBorder?.SetTint(modeNeon);
+            m_QuitBorder?.SetTint(NeonRed);
 
             if (!instant && m_Airy != null)
                 m_Airy.ShowElement();
@@ -1115,14 +1125,18 @@ namespace IntroToVR.Boxing
             m_HoverButton = ResolveHoverButton();
             m_StartBorder?.SetActive(m_HoverButton == 1);
             m_SettingsBorder?.SetActive(m_HoverButton == 2);
-            m_BackBorder?.SetActive(m_HoverButton == 3);
+            m_QuitBorder?.SetActive(m_HoverButton == 3);
+            m_BackBorder?.SetActive(m_HoverButton == 13);
             m_StartPunch?.SetHighlighted(m_HoverButton == 1);
             m_SettingsPunch?.SetHighlighted(m_HoverButton == 2);
-            m_BackPunch?.SetHighlighted(m_HoverButton == 3);
+            m_QuitPunch?.SetHighlighted(m_HoverButton == 3);
+            m_BackPunch?.SetHighlighted(m_HoverButton == 13);
             if (m_StartGlow != null)
                 m_StartGlow.rectTransform.localScale = Vector3.one * (m_HoverButton == 1 ? 1.08f : 1f);
             if (m_SettingsGlow != null)
                 m_SettingsGlow.rectTransform.localScale = Vector3.one * (m_HoverButton == 2 ? 1.08f : 1f);
+            if (m_QuitGlow != null)
+                m_QuitGlow.rectTransform.localScale = Vector3.one * (m_HoverButton == 3 ? 1.08f : 1f);
 
             // Neon chevrons breathe brighter on hover.
             PulseChevron(
@@ -1191,7 +1205,7 @@ namespace IntroToVR.Boxing
                     return 12;
                 RectTransform back = FindBackButton();
                 if (back != null && RectTransformUtility.RectangleContainsScreenPoint(back, screen, null))
-                    return 3;
+                    return 13;
                 return 0;
             }
 
@@ -1207,6 +1221,9 @@ namespace IntroToVR.Boxing
             if (m_SettingsButton != null
                 && RectTransformUtility.RectangleContainsScreenPoint(m_SettingsButton, screen, null))
                 return 2;
+            if (m_QuitButton != null
+                && RectTransformUtility.RectangleContainsScreenPoint(m_QuitButton, screen, null))
+                return 3;
             return 0;
         }
 
@@ -1336,7 +1353,7 @@ namespace IntroToVR.Boxing
             int hover = ResolveHoverButton();
             if (m_SettingsOpen)
             {
-                if (hover == 3)
+                if (hover == 13)
                 {
                     m_BackPunch?.PulsePunch();
                     CloseSettings();
@@ -1386,10 +1403,24 @@ namespace IntroToVR.Boxing
                 m_SettingsPunch?.PulsePunch();
                 OpenSettings();
             }
+            else if (hover == 3)
+            {
+                m_QuitPunch?.PulsePunch();
+                QuitApp();
+            }
             else if (hover == 4)
                 Swipe(-1);
             else if (hover == 5)
                 Swipe(1);
+        }
+
+        static void QuitApp()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         void ReadXrStick()
