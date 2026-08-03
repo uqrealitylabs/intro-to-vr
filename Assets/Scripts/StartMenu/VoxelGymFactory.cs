@@ -1,23 +1,30 @@
 using System.IO;
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace IntroToVR.Boxing
 {
     /// <summary>
-    /// Loads Max Parata's Voxel Boxing Gym .vox when present; otherwise builds a
-    /// placeholder voxel-style gym so judge-POV work is unblocked.
+    /// Loads the baked Voxel Gym prefab (Phase 1). Falls back to runtime .vox parse,
+    /// then to a workshop placeholder if the official file is missing.
     /// </summary>
     public static class VoxelGymFactory
     {
+        const string k_ResourcesPrefab = "StartMenu/VoxelGym";
+        const string k_PrefabAsset = "Assets/Prefabs/StartMenu/VoxelGym.prefab";
         const string k_ArtVox = "Assets/Art/StartMenu/VoxelGym/BoxingGym.vox";
-        const string k_ResourcesBytes = "StartMenu/VoxelGym/gym";
+        const string k_ResourcesBytes = "StartMenu/VoxelGymBytes/gym";
 
         public static GameObject Create(Transform parent)
         {
             var root = new GameObject("Voxel Gym");
             root.transform.SetParent(parent, false);
 
-            GameObject model = TryLoadOfficialVox(root.transform);
+            GameObject model = TryInstantiateBakedPrefab(root.transform);
+            if (model == null)
+                model = TryLoadOfficialVox(root.transform);
             if (model == null)
                 model = BuildPlaceholderGym(root.transform);
 
@@ -27,25 +34,42 @@ namespace IntroToVR.Boxing
             return root;
         }
 
+        static GameObject TryInstantiateBakedPrefab(Transform parent)
+        {
+            GameObject prefab = Resources.Load<GameObject>(k_ResourcesPrefab);
+#if UNITY_EDITOR
+            if (prefab == null)
+                prefab = AssetDatabase.LoadAssetAtPath<GameObject>(k_PrefabAsset);
+#endif
+            if (prefab == null)
+                return null;
+
+            GameObject instance = Object.Instantiate(prefab, parent, false);
+            instance.name = "BoxingGym";
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+            return instance;
+        }
+
         static GameObject TryLoadOfficialVox(Transform parent)
         {
             TextAsset bytes = Resources.Load<TextAsset>(k_ResourcesBytes);
             if (bytes != null)
-                return VoxMeshBuilder.BuildFromBytes(bytes.bytes, parent, "BoxingGymVox", 0.06f);
+                return VoxMeshBuilder.BuildSceneFromBytes(bytes.bytes, parent, "BoxingGymVox", 0.06f);
 
-            if (File.Exists(k_ArtVox))
-                return VoxMeshBuilder.BuildFromFile(k_ArtVox, parent, 0.06f);
+            string absolute = Path.Combine(Application.dataPath, "Art/StartMenu/VoxelGym/BoxingGym.vox");
+            if (File.Exists(absolute))
+                return VoxMeshBuilder.BuildSceneFromFile(absolute, parent, 0.06f);
 
-            // Any .vox dropped in the Art folder.
             string folder = Path.Combine(Application.dataPath, "Art/StartMenu/VoxelGym");
-            if (Directory.Exists(folder))
+            if (!Directory.Exists(folder))
+                return null;
+
+            foreach (string path in Directory.GetFiles(folder, "*.vox"))
             {
-                foreach (string path in Directory.GetFiles(folder, "*.vox"))
-                {
-                    GameObject loaded = VoxMeshBuilder.BuildFromFile(path, parent, 0.06f);
-                    if (loaded != null)
-                        return loaded;
-                }
+                GameObject loaded = VoxMeshBuilder.BuildSceneFromFile(path, parent, 0.06f);
+                if (loaded != null)
+                    return loaded;
             }
 
             return null;
@@ -53,7 +77,7 @@ namespace IntroToVR.Boxing
 
         static GameObject BuildPlaceholderGym(Transform parent)
         {
-            // Workshop stand-in (not Max Parata's mesh). Replace by dropping the official .vox.
+            // Workshop stand-in (not Max Parata's mesh). Replace by baking the official .vox.
             var root = new GameObject("Placeholder Voxel Gym");
             root.transform.SetParent(parent, false);
 
@@ -73,7 +97,6 @@ namespace IntroToVR.Boxing
                 Box(root.transform, "Post", post, new Vector3(0.18f, 2f, 0.18f), matRed);
             }
 
-            // Bleachers behind the ring.
             for (int row = 0; row < 4; row++)
             {
                 Box(root.transform, "Bleacher",

@@ -1,1 +1,5 @@
-# Optional: copy Mannequin_Man.prefab here as Mannequin.prefab
+# StartMenu prefabs
+
+- `VoxelGym.prefab` — baked Max Parata gym (from `Art/StartMenu/VoxelGym/Baked`)
+
+Rebake: Unity menu **IntroToVR → Bake Voxel Gym Prefab**
