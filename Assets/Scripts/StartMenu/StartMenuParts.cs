@@ -474,6 +474,9 @@ namespace IntroToVR.Boxing
             PunchBox,
             FacePunch,
             ChickenDance,
+            Jab,
+            Hook,
+            Uppercut,
         }
 
         Transform m_Torso;
@@ -486,6 +489,7 @@ namespace IntroToVR.Boxing
         Transform m_RightGlove;
         Vector3 m_BaseLocalPos;
         Clip m_Clip = Clip.Idle;
+        HandSide m_Hand = HandSide.Right;
         float m_Time;
         float m_Speed = 1f;
         AudioSource m_Audio;
@@ -517,6 +521,20 @@ namespace IntroToVR.Boxing
             ResetPose();
         }
 
+        public void PlayCue(PunchCue cue)
+        {
+            m_Hand = cue.Hand;
+            m_Clip = cue.Punch switch
+            {
+                PunchType.Hook => Clip.Hook,
+                PunchType.Uppercut => Clip.Uppercut,
+                _ => Clip.Jab,
+            };
+            m_Time = 0f;
+            m_PunchLatched = false;
+            ResetPose();
+        }
+
         public void SetPlaybackSpeed(float speed) => m_Speed = Mathf.Max(0.05f, speed);
 
         void Update()
@@ -532,6 +550,15 @@ namespace IntroToVR.Boxing
                     break;
                 case Clip.ChickenDance:
                     AnimateChickenDance();
+                    break;
+                case Clip.Jab:
+                    AnimateTypedPunch(0.7f, high: false);
+                    break;
+                case Clip.Hook:
+                    AnimateTypedPunch(0.85f, high: true);
+                    break;
+                case Clip.Uppercut:
+                    AnimateTypedPunch(0.95f, high: true, uppercut: true);
                     break;
                 default:
                     AnimateIdle();
@@ -572,6 +599,21 @@ namespace IntroToVR.Boxing
                 new Vector3(0.14f, 0.32f, 0.14f), bodyMat);
         }
 
+        /// <summary>Procedural satin shorts for Solo bag-work dummy.</summary>
+        public void WearBoxingShorts(Color shorts, Color trim)
+        {
+            Material shortMat = MakeLit(shorts, 0.15f, 0.75f);
+            Material trimMat = MakeLit(trim, 0.05f, 0.55f);
+            Part("Shorts", PrimitiveType.Cube, new Vector3(0f, 0.78f, 0f),
+                new Vector3(0.42f, 0.28f, 0.26f), shortMat);
+            Part("Waistband", PrimitiveType.Cube, new Vector3(0f, 0.9f, 0f),
+                new Vector3(0.44f, 0.06f, 0.27f), trimMat);
+            Part("StripeL", PrimitiveType.Cube, new Vector3(-0.2f, 0.76f, 0.12f),
+                new Vector3(0.04f, 0.24f, 0.02f), trimMat);
+            Part("StripeR", PrimitiveType.Cube, new Vector3(0.2f, 0.76f, 0.12f),
+                new Vector3(0.04f, 0.24f, 0.02f), trimMat);
+        }
+
         Transform Part(string name, PrimitiveType type, Vector3 localPos, Vector3 scale, Material mat)
         {
             GameObject go = GameObject.CreatePrimitive(type);
@@ -601,65 +643,73 @@ namespace IntroToVR.Boxing
         {
             if (m_LeftArm == null)
                 return;
+            // Keep root facing (LookAt / staging yaw) — only reset limbs.
             m_LeftArm.localRotation = Quaternion.identity;
             m_RightArm.localRotation = Quaternion.identity;
             m_LeftFore.localRotation = Quaternion.identity;
             m_RightFore.localRotation = Quaternion.identity;
-            transform.localRotation = Quaternion.identity;
         }
 
         void AnimateIdle()
         {
-            float bob = Mathf.Sin(m_Time * 2f) * 0.01f;
-            m_Torso.localPosition = new Vector3(0f, 1.05f + bob, 0f);
+            // Boxing guard — hands up, slight weave.
+            float bob = Mathf.Sin(m_Time * 2.4f);
+            m_Torso.localPosition = new Vector3(bob * 0.02f, 1.05f + Mathf.Abs(bob) * 0.01f, 0f);
+            ApplyGuard(bob);
+        }
+
+        void ApplyGuard(float weave)
+        {
+            m_LeftArm.localRotation = Quaternion.Euler(-55f + weave * 4f, 18f, 35f);
+            m_RightArm.localRotation = Quaternion.Euler(-55f - weave * 4f, -18f, -35f);
+            m_LeftFore.localRotation = Quaternion.Euler(-40f, 0f, 15f);
+            m_RightFore.localRotation = Quaternion.Euler(-40f, 0f, -15f);
+            m_LeftGlove.localPosition = new Vector3(-0.28f, 1.28f, 0.32f);
+            m_RightGlove.localPosition = new Vector3(0.28f, 1.28f, 0.32f);
+            m_Head.localPosition = new Vector3(0f, 1.72f, 0f);
+            m_Head.localRotation = Quaternion.Euler(6f, 0f, 0f);
         }
 
         void AnimatePunchBox()
         {
-            // Wind-up then snap the right glove into a box in front.
-            float cycle = Mathf.Repeat(m_Time, 1.4f);
-            float punch = cycle < 0.55f
-                ? Mathf.SmoothStep(0f, 1f, cycle / 0.35f)
-                : Mathf.SmoothStep(1f, 0f, (cycle - 0.55f) / 0.85f);
+            // Classic bag work: guard → straight right into the bag → recover.
+            float cycle = Mathf.Repeat(m_Time, 1.15f);
+            float punch = cycle < 0.42f
+                ? Mathf.SmoothStep(0f, 1f, cycle / 0.28f)
+                : Mathf.SmoothStep(1f, 0f, (cycle - 0.42f) / 0.73f);
+            ApplyGuard(Mathf.Sin(m_Time * 2f) * (1f - punch));
 
-            m_RightArm.localRotation = Quaternion.Euler(-20f - 50f * punch, 0f, -25f * punch);
-            m_RightFore.localRotation = Quaternion.Euler(-10f - 30f * punch, 0f, 0f);
-            m_RightGlove.localPosition = new Vector3(0.42f - 0.05f * punch, 0.82f, 0.12f + 0.55f * punch);
+            m_RightArm.localRotation = Quaternion.Euler(-55f - 25f * punch, -8f, -20f * punch);
+            m_RightFore.localRotation = Quaternion.Euler(-40f - 25f * punch, 0f, 0f);
+            m_RightGlove.localPosition = new Vector3(0.22f - 0.04f * punch, 1.2f - 0.05f * punch, 0.32f + 0.55f * punch);
 
-            if (cycle > 0.32f && cycle < 0.4f && !m_PunchLatched)
+            if (cycle > 0.26f && cycle < 0.34f && !m_PunchLatched)
             {
                 m_PunchLatched = true;
                 PlayPunch();
             }
 
-            if (cycle < 0.1f)
+            if (cycle < 0.08f)
                 m_PunchLatched = false;
         }
 
         void AnimateFacePunch()
         {
-            float cycle = Mathf.Repeat(m_Time, 0.9f);
-            float punch = cycle < 0.35f
-                ? Mathf.SmoothStep(0f, 1f, cycle / 0.2f)
-                : Mathf.SmoothStep(1f, 0f, (cycle - 0.35f) / 0.55f);
+            float cycle = Mathf.Repeat(m_Time, 0.95f);
+            float punch = cycle < 0.38f
+                ? Mathf.SmoothStep(0f, 1f, cycle / 0.22f)
+                : Mathf.SmoothStep(1f, 0f, (cycle - 0.38f) / 0.57f);
 
-            // Alternate hands so two dummies trading shots still read clearly.
-            bool left = Mathf.FloorToInt(m_Time / 0.9f) % 2 == 0;
-            Transform arm = left ? m_LeftArm : m_RightArm;
-            Transform fore = left ? m_LeftFore : m_RightFore;
-            Transform glove = left ? m_LeftGlove : m_RightGlove;
-            float side = left ? -1f : 1f;
-
-            arm.localRotation = Quaternion.Euler(-30f - 40f * punch, 15f * side, -30f * side * punch);
-            fore.localRotation = Quaternion.Euler(-20f * punch, 0f, 0f);
-            glove.localPosition = new Vector3(0.42f * side, 0.95f, 0.12f + 0.7f * punch);
+            bool left = Mathf.FloorToInt(m_Time / 0.95f) % 2 == 0;
+            ApplyGuard(Mathf.Sin(m_Time * 2f) * (1f - punch));
+            AnimateGloveStrike(left, punch, high: true, uppercut: false);
 
             if (punch > 0.85f && !m_PunchLatched)
             {
                 m_PunchLatched = true;
                 PlayPunch();
-                // Tiny head recoil sells the hit.
-                m_Head.localPosition = new Vector3(0.04f * side, 1.72f, -0.04f);
+                float side = left ? -1f : 1f;
+                m_Head.localPosition = new Vector3(0.03f * side, 1.72f, -0.03f);
             }
 
             if (punch < 0.2f)
@@ -667,6 +717,49 @@ namespace IntroToVR.Boxing
                 m_PunchLatched = false;
                 m_Head.localPosition = new Vector3(0f, 1.72f, 0f);
             }
+        }
+
+        void AnimateTypedPunch(float period, bool high, bool uppercut = false)
+        {
+            float cycle = Mathf.Repeat(m_Time, period);
+            float punch = cycle < period * 0.36f
+                ? Mathf.SmoothStep(0f, 1f, cycle / (period * 0.2f))
+                : Mathf.SmoothStep(1f, 0f, (cycle - period * 0.36f) / (period * 0.64f));
+
+            bool left = m_Hand == HandSide.Left;
+            ApplyGuard(Mathf.Sin(m_Time * 2f) * (1f - punch));
+            AnimateGloveStrike(left, punch, high, uppercut);
+
+            if (punch > 0.82f && !m_PunchLatched)
+            {
+                m_PunchLatched = true;
+                PlayPunch();
+            }
+
+            if (punch < 0.15f)
+                m_PunchLatched = false;
+        }
+
+        void AnimateGloveStrike(bool left, float punch, bool high, bool uppercut)
+        {
+            Transform arm = left ? m_LeftArm : m_RightArm;
+            Transform fore = left ? m_LeftFore : m_RightFore;
+            Transform glove = left ? m_LeftGlove : m_RightGlove;
+            float side = left ? -1f : 1f;
+            float lift = high ? 1.22f : 1.15f;
+            if (uppercut)
+                lift = 1.05f + 0.25f * punch;
+
+            // Straight-ish extension from guard, not a flailing windmill.
+            arm.localRotation = Quaternion.Euler(
+                -55f - (uppercut ? 15f : 30f) * punch,
+                12f * side * (1f - 0.5f * punch),
+                28f * side * (1f - punch) - 8f * side * punch);
+            fore.localRotation = Quaternion.Euler(-40f - 30f * punch, 0f, 10f * side * (1f - punch));
+            glove.localPosition = new Vector3(
+                0.22f * side * (1f - 0.35f * punch),
+                lift,
+                0.32f + (uppercut ? 0.35f : 0.58f) * punch);
         }
 
         void AnimateChickenDance()
@@ -679,8 +772,7 @@ namespace IntroToVR.Boxing
                 m_BaseLocalPos.x,
                 m_BaseLocalPos.y + bounce * 0.08f,
                 m_BaseLocalPos.z);
-            transform.localRotation = Quaternion.Euler(0f, flap * 12f, 0f);
-
+            // Don't touch root rotation — staging yaw must stay upright on the ring.
             m_LeftArm.localRotation = Quaternion.Euler(-20f, 0f, 70f + flap * 35f);
             m_RightArm.localRotation = Quaternion.Euler(-20f, 0f, -70f - flap * 35f);
             m_LeftFore.localRotation = Quaternion.Euler(0f, 0f, 40f);
@@ -708,7 +800,8 @@ namespace IntroToVR.Boxing
         Transform m_HandR;
         Transform m_Head;
         Quaternion m_ArmL0, m_ArmR0, m_ForeL0, m_ForeR0, m_HandL0, m_HandR0, m_Head0;
-        SuperhotMannequin.Clip m_Clip = SuperhotMannequin.Clip.FacePunch;
+        SuperhotMannequin.Clip m_Clip = SuperhotMannequin.Clip.Idle;
+        HandSide m_Hand = HandSide.Right;
         float m_Time;
         float m_Speed = 1f;
         bool m_Ready;
@@ -729,6 +822,18 @@ namespace IntroToVR.Boxing
         public void Play(SuperhotMannequin.Clip clip)
         {
             m_Clip = clip;
+            m_Time = 0f;
+        }
+
+        public void PlayCue(PunchCue cue)
+        {
+            m_Hand = cue.Hand;
+            m_Clip = cue.Punch switch
+            {
+                PunchType.Hook => SuperhotMannequin.Clip.Hook,
+                PunchType.Uppercut => SuperhotMannequin.Clip.Uppercut,
+                _ => SuperhotMannequin.Clip.Jab,
+            };
             m_Time = 0f;
         }
 
@@ -767,10 +872,22 @@ namespace IntroToVR.Boxing
             switch (m_Clip)
             {
                 case SuperhotMannequin.Clip.PunchBox:
-                    Punch(right: true, period: 1.25f);
+                    // Straight right into the bag — slower, cleaner than sparring flurries.
+                    Punch(right: true, period: 1.15f, uppercut: false, hook: false);
                     break;
                 case SuperhotMannequin.Clip.FacePunch:
-                    Punch(right: Mathf.FloorToInt(m_Time / 0.85f) % 2 == 0, period: 0.85f);
+                    Punch(
+                        right: Mathf.FloorToInt(m_Time / 0.85f) % 2 == 0, period: 0.85f,
+                        uppercut: false);
+                    break;
+                case SuperhotMannequin.Clip.Jab:
+                    Punch(right: m_Hand == HandSide.Right, period: 0.7f, uppercut: false);
+                    break;
+                case SuperhotMannequin.Clip.Hook:
+                    Punch(right: m_Hand == HandSide.Right, period: 0.85f, uppercut: false, hook: true);
+                    break;
+                case SuperhotMannequin.Clip.Uppercut:
+                    Punch(right: m_Hand == HandSide.Right, period: 0.95f, uppercut: true);
                     break;
                 case SuperhotMannequin.Clip.ChickenDance:
                     Dance();
@@ -783,34 +900,56 @@ namespace IntroToVR.Boxing
 
         void Idle()
         {
-            float bob = Mathf.Sin(m_Time * 2.2f) * 4f;
-            m_ArmL.localRotation = m_ArmL0 * Quaternion.Euler(bob, 0f, 8f);
-            m_ArmR.localRotation = m_ArmR0 * Quaternion.Euler(-bob, 0f, -8f);
+            // Peek-a-boo / orthodox guard — both gloves up covering the chin.
+            float weave = Mathf.Sin(m_Time * 2.6f);
+            ApplyGuard(weave);
         }
 
-        void Punch(bool right, float period)
+        void ApplyGuard(float weave)
+        {
+            m_ArmL.localRotation = m_ArmL0 * Quaternion.Euler(-70f + weave * 5f, 25f, 40f);
+            m_ArmR.localRotation = m_ArmR0 * Quaternion.Euler(-70f - weave * 5f, -25f, -40f);
+            if (m_ForeL != null)
+                m_ForeL.localRotation = m_ForeL0 * Quaternion.Euler(-55f, 10f, 20f);
+            if (m_ForeR != null)
+                m_ForeR.localRotation = m_ForeR0 * Quaternion.Euler(-55f, -10f, -20f);
+            if (m_HandL != null)
+                m_HandL.localRotation = m_HandL0 * Quaternion.Euler(0f, 0f, 25f);
+            if (m_HandR != null)
+                m_HandR.localRotation = m_HandR0 * Quaternion.Euler(0f, 0f, -25f);
+            if (m_Head != null)
+                m_Head.localRotation = m_Head0 * Quaternion.Euler(8f, weave * 3f, 0f);
+        }
+
+        void Punch(bool right, float period, bool uppercut, bool hook = false)
         {
             float cycle = Mathf.Repeat(m_Time, period);
-            float punch = cycle < period * 0.4f
-                ? Mathf.SmoothStep(0f, 1f, cycle / (period * 0.25f))
-                : Mathf.SmoothStep(1f, 0f, (cycle - period * 0.4f) / (period * 0.6f));
+            float punch = cycle < period * 0.36f
+                ? Mathf.SmoothStep(0f, 1f, cycle / (period * 0.2f))
+                : Mathf.SmoothStep(1f, 0f, (cycle - period * 0.36f) / (period * 0.64f));
+
+            // Always hold guard, then extend one hand.
+            ApplyGuard(Mathf.Sin(m_Time * 2f) * (1f - punch));
 
             Transform arm = right ? m_ArmR : m_ArmL;
             Transform fore = right ? m_ForeR : m_ForeL;
+            Transform hand = right ? m_HandR : m_HandL;
             Quaternion arm0 = right ? m_ArmR0 : m_ArmL0;
             Quaternion fore0 = right ? m_ForeR0 : m_ForeL0;
+            Quaternion hand0 = right ? m_HandR0 : m_HandL0;
             float side = right ? 1f : -1f;
 
-            // Resting guard on the idle arm.
-            Transform otherArm = right ? m_ArmL : m_ArmR;
-            Quaternion other0 = right ? m_ArmL0 : m_ArmR0;
-            otherArm.localRotation = other0 * Quaternion.Euler(-25f, 10f * side, -20f * side);
-
-            arm.localRotation = arm0 * Quaternion.Euler(-55f * punch - 15f, 12f * side, -35f * side * punch);
+            float pitch = uppercut ? -40f : (hook ? -50f : -35f);
+            float yaw = hook ? 32f * side : 6f * side;
+            float roll = hook ? -25f * side : -10f * side;
+            arm.localRotation = arm0 * Quaternion.Euler(
+                -70f + pitch * punch, -25f * side + yaw * punch, -40f * side + roll * punch);
             if (fore != null)
-                fore.localRotation = fore0 * Quaternion.Euler(-40f * punch, 0f, 0f);
+                fore.localRotation = fore0 * Quaternion.Euler(-55f - 35f * punch, 0f, 0f);
+            if (hand != null)
+                hand.localRotation = hand0 * Quaternion.Euler(10f * punch, 0f, -15f * side);
             if (m_Head != null)
-                m_Head.localRotation = m_Head0 * Quaternion.Euler(5f * punch, -8f * side * punch, 0f);
+                m_Head.localRotation = m_Head0 * Quaternion.Euler(8f + 4f * punch, -6f * side * punch, 0f);
         }
 
         void Dance()
@@ -835,28 +974,84 @@ namespace IntroToVR.Boxing
     }
 
     /// <summary>
-    /// Instantiates the AssetHunts mannequin (URP materials + bone puppet), else Superhot fallback.
+    /// Prefers Humanoid fighters + Asset Store mocap; else AssetHunts kit puppet; else Superhot primitives.
     /// </summary>
+    [DefaultExecutionOrder(-200)]
     public class MannequinActor : MonoBehaviour
     {
         SuperhotMannequin m_Fallback;
         KitMannequinPuppet m_Puppet;
+        HumanoidMocapPuppet m_Mocap;
+        FightingMannequinAdapter m_Adapter;
+        FightingMotionCatalog m_Catalog;
+        Transform m_FaceLock;
+        int m_Seed;
+        int m_Strike;
+        float m_LastShotLen = 0.85f;
         static GameObject s_Prefab;
         static Material s_UrpBody;
 
+        public bool UsesMocap =>
+            (m_Adapter != null && m_Adapter.IsReady)
+            || (m_Mocap != null && m_Catalog != null && m_Catalog.HasMotions);
+
+        /// <summary>True when fighting-pack catalog drives staging cues (mocap or kit puppet).</summary>
+        public bool UsesFightingCatalog => m_Catalog != null && m_Catalog.HasMotions;
+
         public static MannequinActor Create(
-            Transform parent, string name, Vector3 position, Color body, Color glove, AudioClip punch)
+            Transform parent, string name, Vector3 position, Color body, Color glove, AudioClip punch,
+            int seed = 0, Vector3? faceAt = null)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.transform.position = position;
+            // Face before Build — adapter bind poses are world-space and must match final yaw.
+            if (faceAt.HasValue)
+                ApplyYaw(root.transform, faceAt.Value);
+
             MannequinActor actor = root.AddComponent<MannequinActor>();
+            actor.m_Seed = seed;
             actor.Build(body, glove, punch);
             return actor;
         }
 
+        /// <summary>Every frame, yaw toward target so clips cannot turn them away (multi face-off).</summary>
+        public void LockFaceTo(Transform other)
+        {
+            m_FaceLock = other;
+            ApplyFaceLock();
+            m_Adapter?.SetFaceTarget(other);
+            m_Adapter?.RecaptureBindPoses();
+        }
+
+        public void RecaptureRetargetBinds() => m_Adapter?.RecaptureBindPoses();
+
+        void Update() => ApplyFaceLock();
+
+        void ApplyFaceLock()
+        {
+            if (m_FaceLock == null)
+                return;
+            ApplyYaw(transform, m_FaceLock.position);
+        }
+
+        static void ApplyYaw(Transform t, Vector3 worldPoint)
+        {
+            if (t == null)
+                return;
+            // Visual forward on this mannequin/donor stack is opposite Unity forward.
+            Vector3 flat = t.position - worldPoint;
+            flat.y = 0f;
+            if (flat.sqrMagnitude < 1e-6f)
+                return;
+            t.rotation = Quaternion.LookRotation(flat.normalized, Vector3.up);
+        }
+
         void Build(Color body, Color glove, AudioClip punch)
         {
+            // Always render AssetHunts mannequin. Retarget fighting-pack Humanoid clips onto it.
+            m_Catalog = FightingMotionCatalog.Load();
+
             GameObject prefab = ResolvePrefab();
             if (prefab != null)
             {
@@ -864,11 +1059,32 @@ namespace IntroToVR.Boxing
                 instance.name = "Mannequin";
                 instance.transform.localPosition = Vector3.zero;
                 instance.transform.localRotation = Quaternion.identity;
+                instance.transform.localScale = Vector3.one;
                 ApplyUrpMaterials(instance, body);
+
+                if (m_Catalog != null && m_Catalog.HasMotions)
+                {
+                    m_Adapter = FightingMannequinAdapter.TryAttach(transform, instance, m_Catalog, m_Seed);
+                    if (m_Adapter != null && m_Adapter.IsReady)
+                        return;
+                    m_Adapter = null;
+                }
+
+                // Rare: mannequin itself is Humanoid with a valid Avatar.
+                m_Mocap = HumanoidMocapPuppet.Attach(instance);
+                if (m_Mocap != null && m_Catalog != null && m_Catalog.HasMotions)
+                {
+                    AnimationClip guard = m_Catalog.PickGuard(m_Seed);
+                    if (guard != null)
+                        m_Mocap.PlayLoop(guard);
+                    return;
+                }
+
+                m_Mocap = null;
                 m_Puppet = KitMannequinPuppet.TryAttach(instance);
                 if (m_Puppet != null)
                 {
-                    CreateGloveHints(glove);
+                    m_Puppet.Play(SuperhotMannequin.Clip.Idle);
                     return;
                 }
             }
@@ -876,40 +1092,126 @@ namespace IntroToVR.Boxing
             m_Fallback = SuperhotMannequin.Create(
                 transform, "Fallback Dummy", Vector3.zero, body, glove, punch);
             m_Fallback.transform.localPosition = Vector3.zero;
+            m_Fallback.Play(SuperhotMannequin.Clip.Idle);
+        }
+
+        public void WearBoxingShorts(Color shorts, Color trim)
+        {
+            if (m_Fallback != null)
+            {
+                m_Fallback.WearBoxingShorts(shorts, trim);
+                return;
+            }
+
+            // Procedural shorts on kit root (no clothing mesh in the AssetHunts pack).
+            Material shortMat = MakeActorLit(shorts, 0.15f, 0.75f);
+            Material trimMat = MakeActorLit(trim, 0.05f, 0.55f);
+            AttachPart("Shorts", PrimitiveType.Cube, new Vector3(0f, 0.95f, 0.02f),
+                new Vector3(0.48f, 0.32f, 0.3f), shortMat);
+            AttachPart("Waistband", PrimitiveType.Cube, new Vector3(0f, 1.1f, 0.02f),
+                new Vector3(0.5f, 0.07f, 0.31f), trimMat);
+            AttachPart("StripeL", PrimitiveType.Cube, new Vector3(-0.22f, 0.93f, 0.14f),
+                new Vector3(0.045f, 0.26f, 0.02f), trimMat);
+            AttachPart("StripeR", PrimitiveType.Cube, new Vector3(0.22f, 0.93f, 0.14f),
+                new Vector3(0.045f, 0.26f, 0.02f), trimMat);
+        }
+
+        void AttachPart(string name, PrimitiveType type, Vector3 localPos, Vector3 scale, Material mat)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = scale;
+            Object.Destroy(go.GetComponent<Collider>());
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+
+        static Material MakeActorLit(Color color, float metallic, float smooth)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var mat = new Material(shader);
+            if (mat.HasProperty("_BaseColor"))
+                mat.SetColor("_BaseColor", color);
+            else
+                mat.color = color;
+            if (mat.HasProperty("_Metallic"))
+                mat.SetFloat("_Metallic", metallic);
+            if (mat.HasProperty("_Smoothness"))
+                mat.SetFloat("_Smoothness", smooth);
+            return mat;
         }
 
         public void Play(SuperhotMannequin.Clip clip)
         {
+            if (m_Adapter != null && m_Adapter.IsReady)
+            {
+                m_Adapter.PlayGuard();
+                return;
+            }
+
+            if (m_Mocap != null && m_Catalog != null)
+            {
+                // PunchBox is handled by RingActionDirector as timed one-shots; hold guard here.
+                AnimationClip guard = m_Catalog.PickGuard(m_Seed);
+                if (guard != null)
+                {
+                    m_Mocap.PlayLoop(guard);
+                    return;
+                }
+            }
+
             if (m_Puppet != null)
                 m_Puppet.Play(clip);
             else
                 m_Fallback?.Play(clip);
         }
 
-        public void SetPlaybackSpeed(float speed)
+        public void PlayCue(PunchCue cue)
         {
-            m_Puppet?.SetPlaybackSpeed(speed);
-            m_Fallback?.SetPlaybackSpeed(speed);
+            int variety = m_Strike++;
+            if (m_Adapter != null && m_Adapter.IsReady)
+            {
+                m_Adapter.PlayCue(cue, variety);
+                m_LastShotLen = m_Adapter.LastOneShotLength;
+                return;
+            }
+
+            if (m_Mocap != null && m_Catalog != null)
+            {
+                int seed = unchecked(m_Seed + variety * 7919 + cue.GetHashCode() * 397);
+                AnimationClip shot = cue.Punch == PunchType.Jab
+                    ? (m_Catalog.PickBagPunch(seed) ?? m_Catalog.PickForCue(cue, seed))
+                    : (m_Catalog.PickForCue(cue, seed) ?? m_Catalog.PickBagPunch(seed ^ 0x51));
+                if (shot != null)
+                {
+                    m_Mocap.PlayOneShot(shot);
+                    m_LastShotLen = m_Mocap.LastOneShotLength;
+                    return;
+                }
+            }
+
+            // Kit / Superhot puppet — fighting catalog selects cue type; mannequin plays it.
+            m_LastShotLen = cue.Punch switch
+            {
+                PunchType.Hook => 0.9f,
+                PunchType.Uppercut => 1.0f,
+                _ => 0.75f,
+            };
+            if (m_Puppet != null)
+                m_Puppet.PlayCue(cue);
+            else
+                m_Fallback?.PlayCue(cue);
         }
 
-        void CreateGloveHints(Color glove)
+        public float LastMocapOneShotLength => m_LastShotLen;
+
+        public void SetPlaybackSpeed(float speed)
         {
-            for (int i = 0; i < 2; i++)
-            {
-                var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                sphere.name = i == 0 ? "GloveHintL" : "GloveHintR";
-                sphere.transform.SetParent(transform, false);
-                sphere.transform.localPosition = new Vector3(i == 0 ? -0.28f : 0.28f, 1.05f, 0.35f);
-                sphere.transform.localScale = Vector3.one * 0.12f;
-                Object.Destroy(sphere.GetComponent<Collider>());
-                Material mat = new Material(
-                    Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-                if (mat.HasProperty("_BaseColor"))
-                    mat.SetColor("_BaseColor", glove);
-                else
-                    mat.color = glove;
-                sphere.GetComponent<Renderer>().sharedMaterial = mat;
-            }
+            m_Adapter?.SetPlaybackSpeed(speed);
+            m_Mocap?.SetPlaybackSpeed(speed);
+            m_Puppet?.SetPlaybackSpeed(speed);
+            m_Fallback?.SetPlaybackSpeed(speed);
         }
 
         static void ApplyUrpMaterials(GameObject root, Color tint)
@@ -978,6 +1280,114 @@ namespace IntroToVR.Boxing
             }
 #endif
             return s_Prefab;
+        }
+    }
+
+    /// <summary>
+    /// Ring background action. Solo = looping bag work; Multi = traded straights from guard.
+    /// </summary>
+    public class RingActionDirector : MonoBehaviour
+    {
+        public enum Mode
+        {
+            SoloBag,
+            Match,
+        }
+
+        Mode m_Mode;
+        MannequinActor m_A;
+        MannequinActor m_B;
+        PunchSequenceGenerator m_Seq;
+        float m_NextCueAt;
+        int m_MatchTurn;
+        bool m_Running;
+
+        public static RingActionDirector AttachSolo(MannequinActor actor, int seed = 0)
+        {
+            RingActionDirector dir = actor.gameObject.AddComponent<RingActionDirector>();
+            dir.m_Mode = Mode.SoloBag;
+            dir.m_A = actor;
+            dir.m_Seq = new PunchSequenceGenerator(seed, useBoxerMoves: false);
+            dir.m_Running = true;
+            actor.SetPlaybackSpeed(1f);
+            actor.Play(SuperhotMannequin.Clip.Idle);
+            dir.m_NextCueAt = Time.unscaledTime + 0.45f;
+            return dir;
+        }
+
+        public static RingActionDirector AttachMatch(MannequinActor a, MannequinActor b, int seed)
+        {
+            RingActionDirector dir = a.gameObject.AddComponent<RingActionDirector>();
+            dir.m_Mode = Mode.Match;
+            dir.m_A = a;
+            dir.m_B = b;
+            dir.m_Seq = new PunchSequenceGenerator(
+                unchecked((int)((uint)seed ^ 0x5EEDF00Du)), useBoxerMoves: false);
+            dir.m_Running = true;
+            // Hard lock: every Update yaws each fighter at the other, before clips retarget.
+            a.LockFaceTo(b.transform);
+            b.LockFaceTo(a.transform);
+            a.SetPlaybackSpeed(1f);
+            b.SetPlaybackSpeed(1f);
+            a.Play(SuperhotMannequin.Clip.Idle);
+            b.Play(SuperhotMannequin.Clip.Idle);
+            dir.m_NextCueAt = Time.unscaledTime + 0.55f;
+            return dir;
+        }
+
+        public void SetRunning(bool running)
+        {
+            m_Running = running;
+            if (!running)
+                return;
+            if (m_A != null)
+                m_A.Play(SuperhotMannequin.Clip.Idle);
+            if (m_B != null)
+                m_B.Play(SuperhotMannequin.Clip.Idle);
+            m_NextCueAt = Time.unscaledTime + 0.25f;
+        }
+
+        void Update()
+        {
+            if (!m_Running || Time.unscaledTime < m_NextCueAt)
+                return;
+            FireNext();
+        }
+
+        void FireNext()
+        {
+            if (m_A == null)
+                return;
+
+            if (m_Mode == Mode.SoloBag)
+            {
+                // Guard is looping; throw a straight into the bag, then recover.
+                var cue = new PunchCue(HandSide.Right, PunchType.Jab);
+                m_A.SetPlaybackSpeed(1f);
+                m_A.PlayCue(cue);
+                m_NextCueAt = Time.unscaledTime + m_A.LastMocapOneShotLength + 0.35f;
+                return;
+            }
+
+            if (m_Seq == null)
+                return;
+
+            PunchCue next = m_Seq.Next();
+            if (next.Punch == PunchType.Uppercut)
+                next = new PunchCue(next.Hand, PunchType.Jab);
+
+            MannequinActor attacker = m_MatchTurn % 2 == 0 ? m_A : m_B;
+            MannequinActor defender = m_MatchTurn % 2 == 0 ? m_B : m_A;
+            m_MatchTurn++;
+            if (attacker == null)
+                return;
+
+            attacker.SetPlaybackSpeed(1.05f);
+            attacker.PlayCue(next);
+            defender?.Play(SuperhotMannequin.Clip.Idle);
+
+            float settle = attacker.LastMocapOneShotLength + 0.2f;
+            m_NextCueAt = Time.unscaledTime + Mathf.Clamp(settle, 0.7f, 1.4f);
         }
     }
 }

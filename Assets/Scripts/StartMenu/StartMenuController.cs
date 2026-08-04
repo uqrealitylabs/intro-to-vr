@@ -11,7 +11,7 @@ namespace IntroToVR.Boxing
 {
     /// <summary>
     /// Liquid-glass title menu over Creed Rooftop.
-    /// Solo = bag practice @1×; Multi = slow-mo fight @0.5×. Confirm loads Solo/Multiplayer.
+    /// Solo = ring bag work from famous boxer moves; Multi = intense match. Confirm loads scenes.
     /// </summary>
     public class StartMenuController : MonoBehaviour
     {
@@ -20,7 +20,6 @@ namespace IntroToVR.Boxing
 
         const float k_MouseSwipePixels = 80f;
         const float k_StickSwipe = 0.65f;
-        const float k_MultiTimeScale = 0.5f;
         const float k_Phi = 1.6180339887f;
         // Title-card type: 144pt scale, then −27.5%.
         const float k_TitleSize = 144f * 0.725f;
@@ -48,6 +47,10 @@ namespace IntroToVR.Boxing
         GameObject m_SoloStaging;
         GameObject m_MultiStaging;
         MannequinActor m_SoloDummy;
+        MannequinActor m_BlueDummy;
+        MannequinActor m_RedDummy;
+        RingActionDirector m_SoloRing;
+        RingActionDirector m_MatchRing;
         RectTransform m_Panel;
         RectTransform m_StartButton;
         RectTransform m_SettingsButton;
@@ -179,59 +182,105 @@ namespace IntroToVR.Boxing
 
         void BuildStaging(AudioClip punch)
         {
-            const float ringY = 0.15f;
+            // Creed ring canvas sits above the rooftop slab — old 0.15f put dummies under the apron.
+            ResolveRingDeck(m_Environment, out Vector3 ringCenter, out float deckY);
+            int seed = unchecked((int)(0xA11CE5u ^ (uint)System.Environment.TickCount));
 
-            m_SoloStaging = new GameObject("Staging Solo Bag Practice");
+            m_SoloStaging = new GameObject("Staging Solo Ring Work");
             m_SoloStaging.transform.SetParent(transform, false);
-            Vector3 soloFeet = new(-1.8f, ringY, 0.6f);
+            Vector3 soloFeet = new(ringCenter.x - 1.5f, deckY, ringCenter.z + 0.4f);
             m_SoloDummy = MannequinActor.Create(
                 m_SoloStaging.transform, "Solo Mannequin", soloFeet,
-                Color.white, new Color(1f, 0.28f, 0.32f), punch);
-            m_SoloDummy.transform.rotation = Quaternion.Euler(0f, 25f, 0f);
-            m_SoloDummy.Play(SuperhotMannequin.Clip.PunchBox);
-            CreateHeavyBag(m_SoloStaging.transform, soloFeet + new Vector3(0.85f, 0f, 0.55f));
+                Color.white, new Color(1f, 0.28f, 0.32f), punch, seed, faceAt: ringCenter);
+            PlantUpright(m_SoloDummy.transform, deckY);
+            m_SoloRing = RingActionDirector.AttachSolo(m_SoloDummy, seed);
 
-            m_MultiStaging = new GameObject("Staging Multi SlowMo Fight");
+            m_MultiStaging = new GameObject("Staging Multi Intense Match");
             m_MultiStaging.transform.SetParent(transform, false);
             Color blue = new(0.55f, 0.72f, 1f);
             Color red = new(1f, 0.55f, 0.58f);
-            MannequinActor blueDummy = MannequinActor.Create(
-                m_MultiStaging.transform, "Blue Mannequin", new Vector3(-0.85f, ringY, 0.4f),
-                blue, new Color(0.2f, 0.5f, 1f), punch);
-            MannequinActor redDummy = MannequinActor.Create(
-                m_MultiStaging.transform, "Red Mannequin", new Vector3(0.85f, ringY, 0.4f),
-                red, new Color(1f, 0.22f, 0.3f), punch);
-            blueDummy.transform.LookAt(redDummy.transform.position + Vector3.up * 1.2f);
-            redDummy.transform.LookAt(blueDummy.transform.position + Vector3.up * 1.2f);
-            blueDummy.Play(SuperhotMannequin.Clip.FacePunch);
-            redDummy.Play(SuperhotMannequin.Clip.FacePunch);
+            // Face-off on the ring centerline — yaw applied before retarget bind.
+            Vector3 blueFeet = new(ringCenter.x - 1.05f, deckY, ringCenter.z);
+            Vector3 redFeet = new(ringCenter.x + 1.05f, deckY, ringCenter.z);
+            m_BlueDummy = MannequinActor.Create(
+                m_MultiStaging.transform, "Blue Mannequin", blueFeet,
+                blue, new Color(0.2f, 0.5f, 1f), punch, seed ^ 17, faceAt: redFeet);
+            m_RedDummy = MannequinActor.Create(
+                m_MultiStaging.transform, "Red Mannequin", redFeet,
+                red, new Color(1f, 0.22f, 0.3f), punch, seed ^ 31, faceAt: blueFeet);
+            PlantUpright(m_BlueDummy.transform, deckY);
+            PlantUpright(m_RedDummy.transform, deckY);
+            // LockFaceTo pins yaw every frame (Update + retarget LateUpdate) at the opponent.
+            m_MatchRing = RingActionDirector.AttachMatch(
+                m_BlueDummy, m_RedDummy, unchecked((int)((uint)seed ^ 0xF1A7u)));
         }
 
-        static void CreateHeavyBag(Transform parent, Vector3 feet)
+        /// <summary>Yaw-only facing — LookAt at chest height was pitching fighters into the canvas.</summary>
+        static void FaceYaw(Transform t, Vector3 worldPoint)
         {
-            var mount = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            mount.name = "Heavy Bag Mount";
-            mount.transform.SetParent(parent, false);
-            mount.transform.position = feet + new Vector3(0f, 2.4f, 0f);
-            mount.transform.localScale = new Vector3(0.4f, 0.12f, 0.4f);
-            Object.Destroy(mount.GetComponent<Collider>());
+            if (t == null)
+                return;
+            Vector3 flat = worldPoint - t.position;
+            flat.y = 0f;
+            if (flat.sqrMagnitude < 1e-6f)
+                return;
+            t.rotation = Quaternion.LookRotation(flat.normalized, Vector3.up);
+        }
 
-            var bag = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            bag.name = "Heavy Bag";
-            bag.transform.SetParent(parent, false);
-            bag.transform.position = feet + new Vector3(0f, 1.3f, 0f);
-            bag.transform.localScale = new Vector3(0.55f, 0.9f, 0.55f);
-            Object.Destroy(bag.GetComponent<Collider>());
+        static void PlantUpright(Transform t, float deckY)
+        {
+            if (t == null)
+                return;
+            Vector3 p = t.position;
+            p.y = deckY;
+            t.position = p;
+            t.rotation = Quaternion.Euler(0f, t.eulerAngles.y, 0f);
+        }
 
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            var mat = new Material(shader);
-            Color leather = new(0.42f, 0.08f, 0.1f);
-            if (mat.HasProperty("_BaseColor"))
-                mat.SetColor("_BaseColor", leather);
-            else
-                mat.color = leather;
-            bag.GetComponent<Renderer>().sharedMaterial = mat;
-            mount.GetComponent<Renderer>().sharedMaterial = mat;
+        /// <summary>Top of the ring canvas / ring floor after CreedAlignFloor.</summary>
+        static void ResolveRingDeck(GameObject environment, out Vector3 center, out float deckY)
+        {
+            center = Vector3.zero;
+            deckY = 1.05f;
+            if (environment == null)
+                return;
+
+            Bounds? deck = null;
+            foreach (Renderer renderer in environment.GetComponentsInChildren<Renderer>())
+            {
+                string key = renderer.gameObject.name.ToLowerInvariant();
+                bool isDeck = key.Contains("canvas")
+                    || key.Contains("ring_floor")
+                    || key.Contains("ringfloor")
+                    || key.Contains("ring_mat")
+                    || (key.Contains("ring") && key.Contains("floor"));
+                if (!isDeck)
+                    continue;
+                if (deck == null)
+                    deck = renderer.bounds;
+                else
+                {
+                    Bounds b = deck.Value;
+                    b.Encapsulate(renderer.bounds);
+                    deck = b;
+                }
+            }
+
+            if (deck == null)
+            {
+                Renderer[] all = environment.GetComponentsInChildren<Renderer>();
+                if (all.Length == 0)
+                    return;
+                Bounds env = all[0].bounds;
+                for (int i = 1; i < all.Length; i++)
+                    env.Encapsulate(all[i].bounds);
+                center = new Vector3(env.center.x, 0f, env.center.z);
+                deckY = env.min.y + Mathf.Clamp(env.size.y * 0.12f, 0.85f, 1.6f);
+                return;
+            }
+
+            center = new Vector3(deck.Value.center.x, 0f, deck.Value.center.z);
+            deckY = deck.Value.max.y + 0.02f;
         }
 
         void BuildUi()
@@ -573,7 +622,7 @@ namespace IntroToVR.Boxing
             {
                 StyleSettingsLine(m_MusicTitle, track.title ?? string.Empty, 28f, SettingsInk);
                 m_MusicTitle.textWrappingMode = TextWrappingModes.NoWrap;
-                m_MusicTitle.overflowMode = TextOverflowModes.Ellipsis;
+                m_MusicTitle.overflowMode = TextOverflowModes.Truncate;
                 m_MusicTitle.rectTransform.sizeDelta = new Vector2(520f, 40f);
             }
 
@@ -581,7 +630,7 @@ namespace IntroToVR.Boxing
             {
                 StyleSettingsLine(m_MusicArtist, track.artist ?? string.Empty, 18f, SettingsMuted);
                 m_MusicArtist.textWrappingMode = TextWrappingModes.NoWrap;
-                m_MusicArtist.overflowMode = TextOverflowModes.Ellipsis;
+                m_MusicArtist.overflowMode = TextOverflowModes.Truncate;
                 m_MusicArtist.rectTransform.sizeDelta = new Vector2(520f, 28f);
             }
 
@@ -736,11 +785,10 @@ namespace IntroToVR.Boxing
             if (m_Judge != null)
                 m_Judge.SetSolo(solo, instant);
 
-            // Multi fight runs at 0.5×; UI uses unscaled time via Airy TimeMode + Input System.
-            Time.timeScale = solo ? 1f : k_MultiTimeScale;
-
-            if (solo && m_SoloDummy != null)
-                m_SoloDummy.Play(SuperhotMannequin.Clip.PunchBox);
+            // Keep realtime — intensity comes from RingActionDirector pace, not timeScale.
+            Time.timeScale = 1f;
+            m_SoloRing?.SetRunning(solo);
+            m_MatchRing?.SetRunning(!solo);
 
             Color body = new(0.9f, 0.92f, 0.96f, 1f);
             Color modeNeon = solo ? NeonRed : NeonBlue;
@@ -767,7 +815,7 @@ namespace IntroToVR.Boxing
                 string line = PickDetailLine(solo);
                 StyleDetailText(m_DetailLabel, line, k_DetailSize, body, 1.5f);
                 m_DetailLabel.textWrappingMode = TextWrappingModes.Normal;
-                m_DetailLabel.overflowMode = TextOverflowModes.Ellipsis;
+                m_DetailLabel.overflowMode = TextOverflowModes.Truncate;
                 m_DetailLabel.rectTransform.sizeDelta = new Vector2(840f, k_DetailSize * 2.8f);
                 KickDetailFx();
             }
@@ -1723,7 +1771,7 @@ namespace IntroToVR.Boxing
             tmp.color = color;
             tmp.characterSpacing = tracking;
             tmp.textWrappingMode = TextWrappingModes.Normal;
-            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.overflowMode = TextOverflowModes.Truncate;
             tmp.outlineWidth = 0.1f;
             tmp.outlineColor = new Color(0f, 0f, 0f, 0.55f);
             ApplyFightUnderlay(tmp);
