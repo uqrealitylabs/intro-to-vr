@@ -1,64 +1,79 @@
 {
   "tracks": [
     {
+      "title": "Thunderstruck",
+      "artist": "",
+      "url": "https://cdn.local/thunderstruck"
+    },
+    {
+      "title": "Sabotage",
+      "artist": "",
+      "url": "https://cdn.local/sabotage"
+    },
+    {
+      "title": "The Final Countdown",
+      "artist": "",
+      "url": "https://cdn.local/the_final_countdown"
+    },
+    {
+      "title": "Believer",
+      "artist": "",
+      "url": "https://cdn.local/believer"
+    },
+    {
+      "title": "Kickstart My Heart",
+      "artist": "",
+      "url": "https://cdn.local/kickstart_my_heart"
+    },
+    {
+      "title": "We Will Rock You",
+      "artist": "",
+      "url": "https://cdn.local/we_will_rock_you"
+    },
+    {
+      "title": "Remember The Name",
+      "artist": "",
+      "url": "https://cdn.local/remember_the_name"
+    },
+    {
+      "title": "Bangarang",
+      "artist": "",
+      "url": "https://cdn.local/bangarang"
+    },
+    {
       "title": "Eye Of The Tiger",
-      "artist": "Survivor",
-      "url": "https://soundcloud.com/cleopatra-recs/eye-of-the-tiger"
+      "artist": "",
+      "url": "https://cdn.local/eye_of_the_tiger"
     },
     {
-      "title": "Gym Beast Mode",
-      "artist": "Gym Mix",
-      "url": "https://soundcloud.com/tags/gym"
+      "title": "Pump It",
+      "artist": "",
+      "url": "https://cdn.local/pump_it"
     },
     {
-      "title": "Heavy Bag Session",
-      "artist": "Gym Mix",
-      "url": "https://soundcloud.com/tags/boxing"
+      "title": "We Can Make The World Stop",
+      "artist": "",
+      "url": "https://cdn.local/we_can_make_the_world_stop"
     },
     {
-      "title": "Cardio Burn",
-      "artist": "Gym Mix",
-      "url": "https://soundcloud.com/tags/cardio"
+      "title": "Seven Nation Army",
+      "artist": "",
+      "url": "https://cdn.local/seven_nation_army"
     },
     {
-      "title": "Power Lifting",
-      "artist": "Gym Mix",
-      "url": "https://soundcloud.com/tags/powerlifting"
+      "title": "Till I Collapse",
+      "artist": "",
+      "url": "https://cdn.local/till_i_collapse"
     },
     {
-      "title": "Ring Walk",
-      "artist": "Gym Mix",
-      "url": "https://soundcloud.com/tags/ringwalk"
+      "title": "Warriors",
+      "artist": "",
+      "url": "https://cdn.local/warriors"
     },
     {
-      "title": "Sparring Tempo",
-      "artist": "Gym Mix",
-      "url": "https://soundcloud.com/tags/workout"
-    },
-    {
-      "title": "Late Night Grind",
-      "artist": "Gym Mix",
-      "url": "https://soundcloud.com/tags/gym-motivation"
-    },
-    {
-      "title": "Fight Night",
-      "artist": "Gym Mix",
-      "url": "https://soundcloud.com/tags/fight-night"
-    },
-    {
-      "title": "Warmup Loops",
-      "artist": "Gym Mix",
-      "url": "https://soundcloud.com/tags/warmup"
-    },
-    {
-      "title": "Coach's Playlist",
-      "artist": "Gym Mix",
-      "url": "https://soundcloud.com/tags/training"
-    },
-    {
-      "title": "Roadwork",
-      "artist": "Gym Mix",
-      "url": "https://soundcloud.com/tags/running"
+      "title": "Run Boy Run",
+      "artist": "",
+      "url": "https://cdn.local/run_boy_run"
     }
   ]
 }
