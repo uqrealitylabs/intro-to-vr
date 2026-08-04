@@ -4,12 +4,11 @@ Use `Assets/Scenes/Solo.unity` unless your class has a prepared scene.
 
 ## Play the reference first
 
-1. Select `Boxing Demo Bootstrap` in the Hierarchy and keep **Create Demo** enabled.
-2. Press **Play**, hold the right mouse button to look around, and wait for the first cue.
-3. Use `A/S/D` or `J/K/L`; confirm the matching visible glove punches and the block shatters.
-4. Press `F1`, change one key, close the panel, and confirm the new key works.
+1. Open `Assets/Scenes/Solo.unity` and press **Play**.
+2. Confirm the song picker, pick a track, and start the round.
+3. With a headset (or XR simulation), punch a block and confirm it shatters.
 
-The bootstrap creates and wires the required objects at runtime, so this route has no missing Inspector references. Stop Play Mode before continuing.
+`SoloBootstrap` creates and wires the required objects at runtime. Stop Play Mode before continuing.
 
 ## Build it yourself
 
@@ -36,13 +35,6 @@ Clear **Create Demo** on `Boxing Demo Bootstrap`. Complete Tutorials 02–06, th
 - `GameSession` with **Spawner**, **Score**, and **Session Text** assigned.
 - Use **Single Player** first; switch to **Local Challenge** after solo works.
 
-### PC input
-
-- Add `DesktopPunchInput` to a manager object.
-- Assign `Assets/Input/Solo/Boxing.inputactions`.
-- Assign Main Camera as Punch Origin.
-- Keep desktop glove visuals non-physical; keyboard input uses the shared reach rule.
-
 ### VR input
 
 - Under `XR Origin Hands (XR Rig)`, add `PunchGlove` to the active `Left Controller` and `Right Controller` collision objects. Use tracked hand objects instead when testing hand tracking.
@@ -52,13 +44,13 @@ Clear **Create Demo** on `Boxing Demo Bootstrap`. Complete Tutorials 02–06, th
 
 ### Music
 
-- Add `MusicSelector`; its required AudioSource is added automatically.
-- Add only audio you have permission to distribute or ask students to supply local clips.
+- Song picker + `SongChartPlayer` stream from the public CDN in `Resources/Solo/music_cdn.json`.
+- Host cleared `.mp3` files named from track titles in snake_case.
 
 ## End-to-end checks
 
 1. Seed `2026` produces the same opening sequence after restart.
-2. Keyboard uses `A/S/D` and `J/K/L`.
+2. Song picker confirms and CDN audio starts (or groove fallback).
 3. VR first-contact face and hand both matter.
 4. Wrong hit and missed block reset combo.
 5. A 32-cue solo round ends automatically.

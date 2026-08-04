@@ -61,7 +61,7 @@ namespace AiryUI
         {
             InstantiateController ();
 
-            manager = FindObjectOfType<EscButtonController> ();
+            manager = FindAnyObjectByType<EscButtonController> ();
 
             if ( manager != null )
             {
@@ -87,7 +87,7 @@ namespace AiryUI
 
         private void InstantiateController ()
         {
-            if ( !FindObjectOfType<EscButtonController> () )
+            if ( !FindAnyObjectByType<EscButtonController> () )
             {
                 GameObject controller = new GameObject ( "[Airy UI] Esc Button Controller" );
                 controller.AddComponent<EscButtonController> ();

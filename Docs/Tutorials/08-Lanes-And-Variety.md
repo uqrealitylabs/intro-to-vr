@@ -1,48 +1,13 @@
-# 08 — Lanes and Variety (Stretch)
+# 08 — Music and Local Multiplayer
 
-## Goals
+## Music selection
 
-- Add left / center / right spawn lanes like rhythm boxing games.
-- Understand how `BlockSpawner`’s random offset already adds variety.
+The in-ring song picker uses the same liquid-glass accents as the Start Menu (thought bubble, `<` / `>` chevrons, DIFF + LET'S GO). Tracks come from `Resources/StartMenu/soundcloud_tracks.json`; audio streams from the CDN in `Resources/Solo/music_cdn.json` as snake_case `.mp3` files (`Eye Of The Tiger` → `eye_of_the_tiger.mp3`). CDN miss falls back to a generated groove.
 
-## Built-in variety (already in the spawner)
+## Local challenge mode
 
-`BlockSpawner` applies `m_RandomSpawnOffset` on X and Y. Raising those values makes punches less predictable without new code.
+Set `GameSession.Mode` to **Local Challenge**. Player one completes the round, then player two receives the same seed and sequence. This gives the workshop a working multiplayer mode without adding cloud accounts or pretending unverified networking is complete.
 
-## Optional: `LanePicker`
+Online play should later send only host-authoritative seed, start time, block IDs, and accepted scores—not raw hand physics.
 
-Solution script: `Assets/Scripts/Boxing/LanePicker.cs` (also in `Docs/Code/Solutions/`).
-
-```csharp
-int lane = Random.Range(-1, 2); // -1, 0, or 1
-return lane * m_LaneSpacing;
-```
-
-### Editor setup
-
-1. Add **Lane Picker** to the same object as `BlockSpawner` (or a child).
-2. Set **Lane Spacing** to `0.5`.
-
-### Student challenge
-
-Extend `SpawnBlock()` so that instead of (or in addition to) continuous random X offset, it uses `LanePicker.GetRandomLaneOffsetX()` for discrete lanes.
-
-**Template sketch** (edit your `BlockSpawner`):
-
-```csharp
-// TODO: If a LanePicker is present on this GameObject, add its lane offset to position.x
-LanePicker lanes = GetComponent<LanePicker>();
-if (lanes != null)
-    position.x += lanes.GetRandomLaneOffsetX();
-```
-
-Compare with the continuous random approach and discuss trade-offs in class.
-
-## Checkpoint
-
-- [ ] Blocks appear in distinct left / center / right positions
-- [ ] Spacing feels comfortable to punch in VR (~0.4–0.6 m)
-
-## Next
-
-→ [09 — Misses and Polish](09-Misses-And-Polish.md)
+Next: [09 — Workshop Task](09-Misses-And-Polish.md)

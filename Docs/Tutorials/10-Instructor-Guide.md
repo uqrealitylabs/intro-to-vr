@@ -1,75 +1,54 @@
 # 10 — Instructor Guide
 
-## Course intent
+## Before the room opens
 
-Students build a minimal Beat Saber–style boxing loop in Unity XR: spawn → move → punch → score.
+- Open the exact Unity version and let packages import.
+- Run EditMode tests and clear Console errors.
+- Verify song picker + CDN audio, then one headset round.
+- Prepare one clean block prefab and a known-good scene copy.
+- Charge controllers, define the play boundary, and prepare cleaning supplies.
+- Put students in pairs and assign headset rotation times.
 
-Working solutions ship in `Assets/Scripts/Boxing/` so demos work immediately. Students practice by swapping in `Docs/Code/Templates/` files and filling TODOs.
+## Facilitation rhythm
 
-## Suggested classroom flow
+Demonstrate one visible outcome, ask students to predict the responsible component, then let pairs change one thing. Stop at each checkpoint before adding another concept.
 
-| Session | Content | Duration (approx.) |
-|---------|---------|--------------------|
-| 1 | Tutorials 00–02 (tour + prefab + tags) | 45–60 min |
-| 2 | Tutorials 03–04 (move + spawn) | 60–90 min |
-| 3 | Tutorials 05–07 (hits + score + wire-up) | 60–90 min |
-| 4 | Stretch 08–09 / showcase | 45–60 min |
+Useful prompts:
 
-## Demo setup (before class)
+- “Is this a rule, an input adapter, or presentation?”
+- “What value crossed the boundary between these two components?”
+- “Can we reproduce this with the same seed?”
+- “Can a test prove this without wearing a headset?”
 
-1. Open Unity 6 project; let packages resolve.
-2. Follow [07 — Scene Wiring](07-Scene-Wiring.md) once and save a demo scene, e.g. `Assets/Scenes/BoxingDemo.unity`.
-3. Verify headset or XR Device Simulator input.
-4. Confirm TMP essentials are imported.
+## Recovery table
 
-## Student troubleshooting
+| Symptom | First check |
+|---|---|
+| Empty Game view | Open `Assets/Scenes/StartMenu.unity` (or `Solo` / `Multiplayer`), not a `Temp/__Backupscenes` recovery scene |
+| No blocks | Prefab and spawn point assigned on `BlockSpawner` |
+| Block moves away | Spawn rotation and camera target |
+| VR does nothing | `PunchGlove` on the collider that actually enters the trigger |
+| Hook is reversed | Block local X faces or glove hand setting |
+| Every hit is a miss | Block local `-Z` does not face player |
+| Round never ends | Block misses are not expiring or active blocks remain |
+| Music is silent | CDN base URL, snake_case `.mp3` name, network, AudioListener volume |
 
-| Symptom | Likely cause |
-|---------|----------------|
-| No blocks appear | Prefab not assigned on `BlockSpawner` |
-| Blocks spawn but do not move | Missing `BlockMover` on prefab |
-| Blocks move the wrong way | `Player Target` not assigned / wrong transform |
-| Punches do nothing | Tag mismatch (`Glove`), trigger/Rigidbody setup |
-| Score never changes | No `HitCounter` in scene, or Instance destroyed |
-| Compile errors after copying templates | Two copies of the same class — keep only one under `Assets/` |
+## Assessment rubric
 
-## Grading ideas
+| Weight | Evidence |
+|---:|---|
+| 40% | Complete playable loop on PC or VR |
+| 25% | Correct prefab, physics, and scene wiring |
+| 20% | Clear explanation of one design decision |
+| 15% | Accessibility/safety check and reflection |
 
-- Completes `BlockSpawner` timer + `Instantiate` (Tutorial 04)
-- Completes `OnTriggerEnter` tag check (Tutorial 05)
-- Completes `HitCounter` UI update (Tutorial 06)
-- Bonus: lanes or miss counter (08–09)
+Grade the playable VR loop; desktop Editor play can still verify spawn, charts, and CDN audio.
 
-## Do not
+## Strict completion gate
 
-- Ask students to edit `Assets/VRTemplateAssets` or `Assets/Samples` for this course.
-- Commit secrets or local Library/Temp folders (already gitignored).
-
-## Package context
-
-Relevant packages already in `Packages/manifest.json`:
-
-- `com.unity.xr.interaction.toolkit`
-- `com.unity.xr.openxr` / platform OpenXR packages
-- `com.unity.xr.hands`
-- TextMesh Pro (via UGUI / project resources)
-- `com.unity.learn.iet-framework` (available if you later author in-Editor IET tutorials)
-
-## Restoring the lab
-
-Live scripts:
-
-```
-Assets/Scripts/Boxing/BlockMover.cs
-Assets/Scripts/Boxing/BlockSpawner.cs
-Assets/Scripts/Boxing/BlockHitDetector.cs
-Assets/Scripts/Boxing/HitCounter.cs
-Assets/Scripts/Boxing/LanePicker.cs
-```
-
-Reference copies:
-
-```
-Docs/Code/Solutions/
-Docs/Code/Templates/
-```
+- No Console compile errors.
+- EditMode rules tests pass.
+- One wrong-hand, wrong-face, duplicate-contact, and missed-block check performed.
+- Seed replay confirmed.
+- Student can explain why networking and SoundCloud are not embedded credentials.
+- Any device-specific or CI result not run is marked `UNVERIFIED`.

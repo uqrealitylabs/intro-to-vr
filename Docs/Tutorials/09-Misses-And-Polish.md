@@ -1,36 +1,43 @@
-# 09 — Misses and Polish (Stretch)
+# 09 — Workshop Task: Timing Grades
 
-## Goals
+This medium task adds rhythm accuracy without changing VR and PC input separately.
 
-- Understand miss handling already present in `BlockMover`.
-- Explore optional polish ideas for a more complete boxing feel.
+## Brief
 
-## Misses (already implemented)
+Create a pure `TimingJudge` that receives absolute timing error in seconds and returns:
 
-When a block travels past the player by `m_DestroyPastTargetDistance` meters, `BlockMover` destroys it. That prevents infinite blocks stacking behind the headset.
+| Error | Grade | Base points |
+|---:|---|---:|
+| `≤ 0.05` | Perfect | 115 |
+| `≤ 0.10` | Great | 100 |
+| `≤ 0.15` | Good | 70 |
+| `> 0.15` | Miss | 0 |
 
-### Student challenge — miss counter
+The core task ends at the tested judge. Scene integration is a stretch task so the exercise fits the workshop slot.
 
-1. Add `RegisterMiss()` to `HitCounter` (mirror `RegisterHit`).
-2. Call it from `BlockMover` just before `Destroy(gameObject)` on a miss.
-3. Show `Misses: N` on a second TMP label.
+## Work in layers
 
-There is no required template for this stretch — design the API yourself, then compare notes with classmates.
+1. In Unity's Project window, select `Docs/Code/Templates/TimingJudge.cs` and `TimingJudgeTests.cs`.
+2. Copy both files into `Assets/Tests/EditMode/`. They now belong to the existing EditMode test assembly.
+3. Complete the TODOs in the copied `TimingJudge.cs` without using Unity scene APIs.
+4. Open **Window → General → Test Runner → EditMode** and run `TimingJudgeTests`.
+5. Confirm all six boundary cases pass; do not change the tests to make a wrong implementation green.
 
-## Polish ideas (pick one)
+## Stretch: connect it to play
 
-| Idea | Hint |
-|------|------|
-| Punch sound | `AudioSource.PlayClipAtPoint` inside `BlockHitDetector.RegisterHit` |
-| Hit particles | Instantiate a short VFX prefab, use `DestroyObject`-style lifetime |
-| Faster rounds | Lower `m_SpawnInterval` over time in `BlockSpawner` |
-| Color-coded blocks | Randomize material color in `SpawnBlock` |
-| Haptics | Send impulse to XR controller on hit (XRI haptic APIs) |
+1. Store each cue's scheduled time in the spawner.
+2. Compare actual contact time with scheduled time in one place.
+3. Pass non-miss base points into `HitCounter.RegisterHit(basePoints)`; call `RegisterMiss()` for Miss.
+4. Show grade text without changing the core thresholds.
 
-## Coding conventions reminder
+## Acceptance criteria
 
-Match `Assets/VRTemplateAssets` style: `m_` fields, tooltips, XML summaries, namespace `IntroToVR.Boxing`.
+- Exact boundaries return the documented grade.
+- Negative input is handled by absolute value.
+- Existing deterministic tests still pass.
 
-## Next
+Stretch acceptance: VR and PC use the same judge, multiplier applies after base score, and a timing miss cannot score twice.
 
-→ [10 — Instructor Guide](10-Instructor-Guide.md)
+Compare only after trying: `Docs/Code/Solutions/TimingJudge.cs`.
+
+Next: [10 — Instructor Guide](10-Instructor-Guide.md)

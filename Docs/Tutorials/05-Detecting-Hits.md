@@ -1,83 +1,42 @@
-# 05 — Detecting Hits
+# 05 — Detecting VR Punches
 
-## Goals
+## Add explicit glove identity
 
-- Detect when a punch collider tagged `Glove` overlaps a block.
-- Register the hit once, then destroy the block.
-- Connect detection to the score system (`HitCounter`).
+Do not infer a hand from a tag or object name.
 
-## Concepts
+1. Find the collider that represents the left controller or hand.
+2. Add `PunchGlove` and choose **Left**.
+3. Repeat for the right collider and choose **Right**.
+4. Ensure the glove collider or block has a Rigidbody so trigger messages fire.
 
-Unity calls `OnTriggerEnter(Collider other)` when another collider enters a **trigger**.
+`BlockHitDetector` looks up `PunchGlove` on the collider or its parent.
 
-```text
-OnTriggerEnter(other):
-  if already hit → ignore
-  if other.tag != "Glove" → ignore
-  mark hit, notify HitCounter, Destroy(block)
-```
+In the supplied rig, expand `XR Origin Hands (XR Rig)`. Use the active objects named `Left Controller` and `Right Controller`, or the tracked `Left Hand` and `Right Hand` objects. The reference bootstrap adds `PunchGlove` and a small Sphere Collider when an active hand object has no collider.
 
-## Editor setup
+## First-contact rule
 
-### Glove colliders on controllers / hands
+When a glove first enters the block trigger, the detector finds the closest point on the block and converts it into block-local coordinates. The dominant axis identifies the touched face:
 
-1. Find your XR Origin controller objects (or hand visuals used for interaction).
-2. Add a **Sphere Collider** (small radius, e.g. `0.08`) on each hand / controller tip.
-3. Enable **Is Trigger** on that collider **or** keep it solid — either works if the **block** is the trigger. Easiest: block = trigger, glove = non-trigger with Rigidbody.
-4. Set the GameObject’s **Tag** to `Glove` (created in Tutorial 02).
-5. Ensure a **Rigidbody** exists on the glove object (or a parent XR controller). Kinematic is fine.
+| Face | Accepted cue |
+|---|---|
+| Front (`-Z`) | Jab from the displayed hand |
+| Left (`-X`) | Left hook |
+| Right (`+X`) | Right hook |
+| Bottom (`-Y`) | Uppercut from the displayed hand |
+| Back or top | Miss |
 
-### Block prefab
+The detector resolves immediately and disables its collider. Simultaneous controller contacts therefore score at most once.
 
-Confirm `BlockHitDetector` is on the prefab and **Glove Tag** is `Glove`.
+After resolution, the reference block hides and creates eight detached shards. The shards are presentation only: they have no active colliders and cannot change score or combo state.
 
-## Student tasks
+## Test matrix
 
-1. Copy `Docs/Code/Templates/BlockHitDetector.cs` over `Assets/Scripts/Boxing/BlockHitDetector.cs`.
-2. Implement `OnTriggerEnter` and `RegisterHit`.
-3. Temporarily add a `HitCounter` empty object to the scene (full UI in Tutorial 06) so hits can register.
-4. Punch a block in Play Mode — it should disappear.
+- Correct hand + correct face: score.
+- Correct hand + wrong face: miss.
+- Wrong hand + correct face: miss.
+- Second contact after resolution: ignored.
+- Passing the player untouched: one miss.
 
-## Template code
+Use controlled movements. Contact speed is deliberately not graded.
 
-See [`../Code/Templates/BlockHitDetector.cs`](../Code/Templates/BlockHitDetector.cs).
-
-```csharp
-void OnTriggerEnter(Collider other)
-{
-    // TODO: tag check, RegisterHit, Destroy
-}
-
-void RegisterHit()
-{
-    // TODO: HitCounter.Instance?.RegisterHit()
-}
-```
-
-## Solution code
-
-See [`../Code/Solutions/BlockHitDetector.cs`](../Code/Solutions/BlockHitDetector.cs).
-
-```csharp
-if (m_HasBeenHit)
-    return;
-
-if (!other.CompareTag(m_GloveTag))
-    return;
-
-m_HasBeenHit = true;
-RegisterHit();
-
-if (m_DestroyOnHit)
-    Destroy(gameObject);
-```
-
-## Checkpoint
-
-- [ ] Punching a block destroys it
-- [ ] Touching a block with a non-`Glove` collider does nothing
-- [ ] Each block only scores once (`m_HasBeenHit`)
-
-## Next
-
-→ [06 — Hit Counter](06-Hit-Counter.md)
+Next: [06 — Score and Combo](06-Hit-Counter.md)
