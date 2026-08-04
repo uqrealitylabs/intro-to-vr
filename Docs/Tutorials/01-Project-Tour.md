@@ -6,8 +6,7 @@
 |---|---|
 | `Assets/Scenes/StartMenu.unity` | Title menu (build index 0); also `Solo` / `Multiplayer` |
 | `Assets/Scripts/Solo/BoxingCore.cs` | Platform-independent rules and deterministic combinations |
-| `Assets/Scripts/Solo/` | Movement, spawning, input, score, sessions, music |
-| `Assets/Input/Solo/Boxing.inputactions` | Six rebindable keyboard actions |
+| `Assets/Scripts/Solo/` | Movement, spawning, VR gloves, score, sessions, CDN music |
 | `Assets/Prefabs/{StartMenu,Solo,Multiplayer}/` | Prefabs grouped by scene |
 | `Assets/{Art,Audio,Materials,Models,Textures}/{scene}/` | Same scene split for other asset types |
 | `Assets/Tests/EditMode/` | Fast rules tests |
@@ -19,7 +18,7 @@
 1. `BlockSpawner` asks `PunchSequenceGenerator` for the next cue.
 2. It places left-hand cues left and right-hand cues right.
 3. `BlockMover` moves the block toward the camera.
-4. VR uses `PunchGlove`; PC uses `DesktopPunchInput`.
+4. `PunchGlove` reports the contacting hand to `BlockHitDetector`.
 5. `BlockHitDetector` accepts or rejects the first input.
 6. `HitCounter` updates score, combo, and multiplier.
 7. `GameSession` ends the round or starts player two's same-seed turn.

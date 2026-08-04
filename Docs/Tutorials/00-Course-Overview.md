@@ -1,45 +1,66 @@
-# 00 — Course Overview
+# 00 Course Overview
 
-## Goals
+## The game
 
-- Understand what you are building: a VR boxing / Beat Saber–style game.
-- Know where tutorials, templates, and solution code live.
-- Know the core gameplay loop.
+Blocks get thrown at you on the music. Each block shows a hand and punch:
 
-## The game loop
+| Symbol | Meaning | VR face | Keyboard |
+|---|---|---|---|
+| `O` | Straight punch (jab here) | Front | `A` / `J` |
+| `>` | Left hook | Left | `S` |
+| `<` | Right hook | Right | `K` |
+| `^` | Uppercut | Bottom | `D` / `L` |
 
+Land the right punch and you score a slice of the current boxing pattern. Miss the punch and the multiplier drops to 0. Let a block clip past you and you lose a life. Run out of lives and you KO. Clear the round and you still get a letter grade plus hit / miss share.
+
+## Solo / Multiplayer arena
+
+Playable `Solo` and `Multiplayer` scenes load the Creed rooftop ring from the Start Menu. A DJ mannequin asks which track to use. Audio streams from the public R2 CDN in `Resources/Solo/music_cdn.json`. Files are named from the track title in snake_case (example: `Eye Of The Tiger` becomes `eye_of_the_tiger.mp3`). Charts live under `Assets/Resources/Solo/Charts/`. Block colours are customisable via `Resources/Solo/BlockVisualConfig`.
+
+## Why one core matters
+
+```text
+VR glove contact -> PunchCue -> shared rules -> score / combo / lives / grade
 ```
-BlockSpawner (every ~1s)
-    → Instantiates block prefab in front of the player
-        → BlockMover flies the block toward the headset / XR Origin
-            → Player punches with a collider tagged "Glove"
-                → BlockHitDetector registers a hit
-                    → HitCounter increments score UI
-                    → Block is destroyed
-            → If the player misses, BlockMover destroys the block past the player
-```
 
-## Folders you will use
+`BoxingCore.cs` owns cue data, combos, deterministic generation, contact face rules, score rules, and the end grade. Unity components only translate scene events into that core.
 
-| Path | Purpose |
-|------|---------|
-| `Docs/Tutorials/` | Step-by-step lessons |
-| `Docs/Code/Templates/` | Starter scripts with TODOs |
-| `Docs/Code/Solutions/` | Reference solutions (same as Assets) |
-| `Assets/Scripts/Boxing/` | **Live** Unity scripts (compiled) |
-| `Assets/Scenes/` | `BasicScene`, `SampleScene`, XR demos |
-| `Assets/VRTemplateAssets/` | Unity VR Template helpers (do not edit for this course) |
+## Learning paths (pick a difficulty)
 
-## Prerequisites
+| Path | Folder | Vibe |
+|---|---|---|
+| Easy | [Easy/Task](Easy/Task/README.md) | Tint and labels. Leave fingerprints. |
+| Medium | [Medium/Task](Medium/Task/README.md) | Pattern maths, throw feel, grade copy. |
+| Hard | [Hard/Task](Hard/Task/README.md) | Lives, KO, thresholds, Bonus Quest assets. |
 
-- Unity 6 installed (project version: see `ProjectSettings/ProjectVersion.txt`)
-- An XR headset **or** XR Device Simulator for testing
-- Basic C# familiarity (`Update`, `Instantiate`, `OnTriggerEnter`)
+Instructor answers live in each difficulty's hidden `.Solutions/` folder. Students should not open those during the lab.
 
-## Suggested order
+Facilitator demo script: repo root `Flow.md` (Scopes, XR Origin, Locomotion, Interactables, Triggers, Scene).
 
-Complete tutorials **01 → 07** for a playable game. Tutorials **08–09** are stretch goals. Tutorial **10** is for instructors.
+## Learning outcomes
 
-## Next
+By the end, students can:
 
-→ [01 — Project Tour](01-Project-Tour.md)
+- explain a Unity component, prefab, trigger, and scene reference
+- follow data from input to validation to UI
+- use a seed to reproduce a generated sequence
+- test pure C# rules separately from physics
+- make and justify one accessible game change
+
+## Before starting
+
+- Work in pairs when headsets are limited.
+- Open `StartMenu` (or `Solo`), press Play, and confirm the song picker before editing.
+- Confirm the Console has no red compile errors.
+- Keep movements compact. Do not punch hard or lock joints.
+- If you add a new script, tell your tutor and leave a `// TODO:` at the edit seam.
+
+## Five Unity words
+
+- **Scene:** a saved collection of game objects, like one level.
+- **GameObject:** an item in the Hierarchy. Behaviour comes from its components.
+- **Component:** one focused behaviour or data set attached to a GameObject.
+- **Prefab:** a reusable GameObject saved as an asset.
+- **Trigger:** a collider that reports overlap without physically pushing objects.
+
+Next: [01 Project Tour](01-Project-Tour.md)

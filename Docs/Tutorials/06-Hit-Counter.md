@@ -1,93 +1,39 @@
-# 06 — Hit Counter
+# 06 Score, Combo, Lives, and Grade
 
-## Goals
+`ScoreState` holds values. `HitCounter` displays them. Keeping rules out of TextMeshPro code makes the multiplier easy to test.
 
-- Keep a running count of successful punches.
-- Display the score with TextMeshPro.
-- Use a simple singleton so any `BlockHitDetector` can find the counter.
+## Rules
 
-## Concepts
+| Combo after hit | Multiplier | Notes |
+|---:|---:|---|
+| 0 | `x0` | After a miss. Streak is dead. |
+| 1 to 10 | `x1` | |
+| 11 to 20 | `x2` | |
+| 21 to 30 | `x3` | |
+| 31+ | `x4` | |
 
-```text
-HitCounter.Instance.RegisterHit()
-  → m_HitCount++
-  → scoreText = "Hits: " + count
-```
+Pattern scoring: if the current boxing pattern has length `N`, each correct cue awards about `basePoints / N` times the multiplier. Miss resets pattern step and sets multiplier to 0.
 
-A singleton is enough for this intro game. (Later courses can replace it with events / ScriptableObjects.)
+Pass through (block clips past you): lose a life and reset the streak. At 0 lives the round ends KO.
 
-## Editor setup
+End of round: `GradeReport` builds a letter grade plus hit share and miss share.
 
-### 1. Counter object
+## Scene setup
 
-1. Create empty GameObject `HitCounter`.
-2. Add component **Hit Counter**.
+1. Choose **GameObject → UI → Text - TextMeshPro**. Unity creates a Canvas if one is missing.
+2. Rename the label `Score`, anchor it top left, and duplicate it as `Combo`.
+3. Add `HitCounter` to the Canvas.
+4. Drag the `Score` label into **Score Text** and `Combo` into **Combo Text**.
+5. Keep one `HitCounter` in the scene. It is the active round score source.
 
-### 2. World-space score UI (VR-friendly)
+The reference bootstrap creates this HUD at runtime. These steps are for the build it yourself route.
 
-1. **GameObject → UI → Text - TextMeshPro** (import TMP essentials if prompted).
-2. Prefer a **World Space** Canvas in front of the player:
-   - Canvas **Render Mode** = World Space
-   - Scale ≈ `(0.01, 0.01, 0.01)`
-   - Place the canvas where the headset can read it (e.g. above the play area)
-3. Assign the TMP text component to **Score Text** on `HitCounter`.
-4. Set **Score Prefix** to `Hits: `.
+## Read the tests
 
-### 3. Verify
+Open `Assets/Tests/EditMode/BoxingCoreTests.cs` and find:
 
-Punch blocks — the number should increase by one each hit.
+- `ComboMultiplierIncreasesAndMissResetsIt`
+- `PatternHitAwardsOneSliceAndPassThroughCostsLife`
+- `GradeReportUsesHitMissShare`
 
-## Student tasks
-
-1. Copy `Docs/Code/Templates/HitCounter.cs` over `Assets/Scripts/Boxing/HitCounter.cs`.
-2. Implement singleton `Awake`, `RegisterHit`, `ResetScore`, and `RefreshUI`.
-3. Confirm the UI updates in Play Mode.
-
-## Template code
-
-See [`../Code/Templates/HitCounter.cs`](../Code/Templates/HitCounter.cs).
-
-```csharp
-void Awake()
-{
-    // TODO: singleton assignment
-}
-
-public void RegisterHit()
-{
-    // TODO: increment + RefreshUI
-}
-
-void RefreshUI()
-{
-    // TODO: m_ScoreText.text = m_ScorePrefix + m_HitCount
-}
-```
-
-## Solution code
-
-See [`../Code/Solutions/HitCounter.cs`](../Code/Solutions/HitCounter.cs).
-
-```csharp
-public void RegisterHit()
-{
-    m_HitCount++;
-    RefreshUI();
-}
-
-void RefreshUI()
-{
-    if (m_ScoreText != null)
-        m_ScoreText.text = m_ScorePrefix + m_HitCount;
-}
-```
-
-## Checkpoint
-
-- [ ] Score starts at `Hits: 0`
-- [ ] Each punch increments by 1
-- [ ] Only one `HitCounter` exists in the scene
-
-## Next
-
-→ [07 — Scene Wiring](07-Scene-Wiring.md)
+Next: [07 Scene Wiring](07-Scene-Wiring.md)

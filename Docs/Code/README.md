@@ -1,25 +1,20 @@
-# Boxing Game — Code Reference
+# Workshop Code
 
-## Templates (student starters)
+Working reference code:
 
-Copy a file into `Assets/Scripts/Boxing/` while working on that lesson. These files are **not** compiled while they remain under `Docs/`.
+| Folder | Role |
+|---|---|
+| `Assets/Scripts/StartMenu/` | Title menu, gym backdrop, mode carousel |
+| `Assets/Scripts/Solo/` | Gameplay rules, spawn, hits, score, solo bootstrap |
+| `Assets/Scripts/Multiplayer/` | Local-challenge bootstrap (extends Solo) |
 
-| File | Lesson |
-|------|--------|
-| [Templates/BlockMover.cs](Templates/BlockMover.cs) | 03 |
-| [Templates/BlockSpawner.cs](Templates/BlockSpawner.cs) | 04 |
-| [Templates/BlockHitDetector.cs](Templates/BlockHitDetector.cs) | 05 |
-| [Templates/HitCounter.cs](Templates/HitCounter.cs) | 06 |
-| [Templates/LanePicker.cs](Templates/LanePicker.cs) | 08 (stretch) |
+Scenes: `Assets/Scenes/{StartMenu,Solo,Multiplayer}.unity`.
 
-## Solutions (complete)
+`Templates/` contains focused TODO exercises. `Solutions/` contains task-specific answers that do not duplicate live production files.
 
-Mirrored from `Assets/Scripts/Boxing/` for easy side-by-side reading in the Docs tree.
+| Exercise | Template | Reference |
+|---|---|---|
+| VR first-contact validation | `Templates/FirstContactExercise.cs` | `Assets/Scripts/Solo/BlockHitDetector.cs` |
+| Timing grades | `Templates/TimingJudge.cs` + `Templates/TimingJudgeTests.cs` | `Solutions/TimingJudge.cs` |
 
-| File | Role |
-|------|------|
-| [Solutions/BlockMover.cs](Solutions/BlockMover.cs) | Move toward player / destroy on miss |
-| [Solutions/BlockSpawner.cs](Solutions/BlockSpawner.cs) | Spawn interval ~1s |
-| [Solutions/BlockHitDetector.cs](Solutions/BlockHitDetector.cs) | Trigger punch → score |
-| [Solutions/HitCounter.cs](Solutions/HitCounter.cs) | Hit count + TMP |
-| [Solutions/LanePicker.cs](Solutions/LanePicker.cs) | Optional lanes (lesson 08) |
+For the timing exercise, copy both template files into `Assets/Tests/EditMode/`. Work on a branch and compare with `git diff`; do not overwrite the live gameplay implementation.
