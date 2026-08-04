@@ -1,0 +1,11 @@
+﻿<Solution>
+  <Project Path="AiryUI.Editor.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="AiryUI.csproj" />
+  <Project Path="IntroToVR.Multiplayer.csproj" />
+  <Project Path="IntroToVR.StartMenu.csproj" />
+  <Project Path="IntroToVR.StartMenu.Editor.csproj" />
+  <Project Path="IntroToVR.Solo.csproj" />
+  <Project Path="IntroToVR.Boxing.Tests.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
+</Solution>

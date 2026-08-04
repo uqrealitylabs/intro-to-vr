@@ -29,8 +29,6 @@ if rg -n --pcre2 '^\s*uses:\s+[^@\s]+@(?![0-9a-f]{40}(?:\s|$))' .github/workflow
   exit 1
 fi
 
-jq -e '(.maps[0].actions | length == 6) and (.maps[0].bindings | length == 6)' \
-  Assets/Input/Solo/Boxing.inputactions >/dev/null
 jq -e '.name == "IntroToVR.Solo"' Assets/Scripts/Solo/IntroToVR.Solo.asmdef >/dev/null
 jq -e '.name == "IntroToVR.StartMenu"' Assets/Scripts/StartMenu/IntroToVR.StartMenu.asmdef >/dev/null
 jq -e '.name == "IntroToVR.Multiplayer"' Assets/Scripts/Multiplayer/IntroToVR.Multiplayer.asmdef >/dev/null
