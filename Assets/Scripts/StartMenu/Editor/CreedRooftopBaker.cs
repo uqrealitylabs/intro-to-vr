@@ -305,7 +305,10 @@ namespace IntroToVR.Boxing.Editor
             return saved;
         }
 
-        /// <summary>Rebuild Solo / Multiplayer skeleton (works from any open scene).</summary>
+        /// <summary>
+        /// Rebuild Solo / Multiplayer skeleton (works from any open scene).
+        /// Creed ring + song picker + charts are spawned at runtime by <see cref="SoloBootstrap"/>.
+        /// </summary>
         public static bool BuildPlayableScene(string scenePath, Type bootstrapType)
         {
             if (bootstrapType == null || !typeof(MonoBehaviour).IsAssignableFrom(bootstrapType))
@@ -324,6 +327,7 @@ namespace IntroToVR.Boxing.Editor
             light.color = new Color(1f, 0.96f, 0.9f);
             light.intensity = 1.1f;
 
+            // Placeholder cam; SoloBootstrap.ArenaEnvironment replants onto the Creed deck.
             CreateMainCamera(new Vector3(0f, 1.6f, -2.5f), new Vector3(0f, 1.2f, 0f), 60f);
 
             var bootstrap = new GameObject("Bootstrap");

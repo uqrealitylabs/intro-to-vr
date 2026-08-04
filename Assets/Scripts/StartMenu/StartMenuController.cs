@@ -628,10 +628,15 @@ namespace IntroToVR.Boxing
 
             if (m_MusicArtist != null)
             {
-                StyleSettingsLine(m_MusicArtist, track.artist ?? string.Empty, 18f, SettingsMuted);
-                m_MusicArtist.textWrappingMode = TextWrappingModes.NoWrap;
-                m_MusicArtist.overflowMode = TextOverflowModes.Truncate;
-                m_MusicArtist.rectTransform.sizeDelta = new Vector2(520f, 28f);
+                bool showArtist = !string.IsNullOrWhiteSpace(track.artist);
+                m_MusicArtist.gameObject.SetActive(showArtist);
+                if (showArtist)
+                {
+                    StyleSettingsLine(m_MusicArtist, track.artist, 18f, SettingsMuted);
+                    m_MusicArtist.textWrappingMode = TextWrappingModes.NoWrap;
+                    m_MusicArtist.overflowMode = TextOverflowModes.Truncate;
+                    m_MusicArtist.rectTransform.sizeDelta = new Vector2(520f, 28f);
+                }
             }
 
             if (m_VolumeLabel != null)
@@ -1349,7 +1354,7 @@ namespace IntroToVR.Boxing
                 if (m_SettingsOpen)
                     CloseSettings();
                 else
-                    OpenSettings();
+                    QuitApp();
                 return;
             }
 

@@ -1,0 +1,11 @@
+{
+    "name": "IntroToVR.Multiplayer",
+    "rootNamespace": "IntroToVR.Boxing",
+    "references": [
+        "IntroToVR.Solo",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "Unity.ugui"
+    ],
+    "autoReferenced": true
+}
