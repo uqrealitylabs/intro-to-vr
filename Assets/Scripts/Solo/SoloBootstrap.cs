@@ -101,7 +101,7 @@ namespace IntroToVR.Boxing
 
             Renderer blockRenderer = block.GetComponent<Renderer>();
             // TODO: Template tint (Easy Part A)
-            Material blockMaterial = GlassBlockMesh.CreateGlass(new Color(0.42f, 0.88f, 1f, 0.78f));
+            Material blockMaterial = GlassBlockMesh.CreateGlass(new Color(1f, 0.55f, 0.35f, 0.78f));
             if (blockMaterial != null)
                 blockRenderer.sharedMaterial = blockMaterial;
 

@@ -112,7 +112,7 @@ namespace IntroToVR.Boxing
     public sealed class ScoreState
     {
         // TODO: Template starting lives (Hard Part A)
-        public const int DefaultLives = 3;
+        public const int DefaultLives = 5;
         public const int DefaultPatternLength = 4;
 
         public int Score { get; private set; }
@@ -245,8 +245,9 @@ namespace IntroToVR.Boxing
         public string FormatSummary()
         {
             // TODO: Template grade copy (Medium Part C)
-            // Template: letter only. Apply Medium/.Solutions to match done (Score + shares).
-            return $"GRADE {Letter}";
+            return $"GRADE {Letter}\n" +
+                   $"Score {Score}\n" +
+                   $"Hits {(HitShare * 100f):0.#}%   Miss {(MissShare * 100f):0.#}%";
         }
     }
 

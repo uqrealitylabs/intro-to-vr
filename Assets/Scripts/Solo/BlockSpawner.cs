@@ -46,8 +46,7 @@ namespace IntroToVR.Boxing
         [SerializeField]
         [Tooltip("Seconds a block should take to reach you. Chart mode uses lead time instead.")]
         // TODO: Template throw seconds (Medium Part B)
-        // Template: deliberately floaty. Apply Medium/.Solutions (~1.15f) to match done feel.
-        float m_ThrowSeconds = 2.4f;
+        float m_ThrowSeconds = 1.15f;
 
         float m_Timer;
         int m_SpawnedCueCount;

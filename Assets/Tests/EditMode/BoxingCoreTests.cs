@@ -174,9 +174,11 @@ namespace IntroToVR.Boxing.Tests
         public void TemplatePatternSliceAndMissZeroesMultiplier()
         {
             // TODO: Template pattern test (Medium Part A)
-            // Remove Inconclusive and fill asserts. See Medium/.Solutions/README.md
-            Assert.Inconclusive(
-                "Template stub. Follow Docs/Tutorials/Medium/.Solutions/README.md Part A.");
+            var score = new ScoreState();
+            score.BeginPattern(4);
+            Assert.That(score.RegisterHit(100), Is.EqualTo(25));
+            score.RegisterMiss();
+            Assert.That(score.Multiplier, Is.Zero);
         }
 
         [Test]

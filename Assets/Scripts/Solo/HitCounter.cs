@@ -126,7 +126,7 @@ namespace IntroToVR.Boxing
             {
                 // TODO: Template scoreboard label (Easy Part B)
                 m_ScoreText.text =
-                    $"SCORE  {score}\nHITS {hitCount}   MISS {missCount}\nLIVES {lives}";
+                    $"RING  {score}\nHITS {hitCount}   MISS {missCount}\nLIVES {lives}";
             }
 
             if (m_ComboText != null)
@@ -141,14 +141,13 @@ namespace IntroToVR.Boxing
         }
 
         /// <summary>
-        /// Pure HUD helper for Hard Part C. Workshop template returns empty until
-        /// Hard/.Solutions is applied (then it matches the done branch).
+        /// Pure HUD helper for Hard Part C. Done returns STREAK BROKEN after a
+        /// broken streak (matches Hard/.Solutions).
         /// </summary>
         public static string MissBannerTag(int multiplierValue, int misses)
         {
             // TODO: Template miss banner (Hard Part C)
-            // Solution: return multiplierValue <= 0 && misses > 0 ? "\nSTREAK BROKEN" : string.Empty;
-            return string.Empty;
+            return multiplierValue <= 0 && misses > 0 ? "\nSTREAK BROKEN" : string.Empty;
         }
     }
 }
