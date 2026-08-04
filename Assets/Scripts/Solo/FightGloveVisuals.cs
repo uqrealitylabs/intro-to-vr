@@ -75,7 +75,7 @@ namespace IntroToVR.Boxing
             glove.transform.localScale = new Vector3(0.14f, 0.12f, 0.16f);
 
             Renderer rend = glove.GetComponent<Renderer>();
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            Shader shader = UrpShaders.Lit;
             if (shader != null)
             {
                 var mat = new Material(shader);

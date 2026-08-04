@@ -628,9 +628,9 @@ namespace IntroToVR.Boxing
 
         static Material MakeLit(Color color, float metallic, float smooth)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            Shader shader = UrpShaders.Lit;
             if (shader == null)
-                return new Material(Shader.Find("Standard")) { color = color };
+                return new Material(Shader.Find("Sprites/Default")) { color = color };
 
             var mat = new Material(shader);
             mat.SetColor("_BaseColor", color);
@@ -1129,8 +1129,8 @@ namespace IntroToVR.Boxing
 
         static Material MakeActorLit(Color color, float metallic, float smooth)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            var mat = new Material(shader);
+            Shader shader = UrpShaders.Lit;
+            var mat = new Material(shader != null ? shader : Shader.Find("Sprites/Default"));
             if (mat.HasProperty("_BaseColor"))
                 mat.SetColor("_BaseColor", color);
             else
@@ -1234,7 +1234,7 @@ namespace IntroToVR.Boxing
 
         static Material MakeLitFallback(Material source)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            Shader shader = UrpShaders.Lit;
             var lit = new Material(shader);
             Texture albedo = null;
             if (source != null)
@@ -1272,6 +1272,8 @@ namespace IntroToVR.Boxing
                 return s_Prefab;
 
             s_Prefab = Resources.Load<GameObject>("StartMenu/Mannequin/Mannequin");
+            if (s_Prefab == null)
+                s_Prefab = Resources.Load<GameObject>("Solo/Mannequin");
 #if UNITY_EDITOR
             if (s_Prefab == null)
             {

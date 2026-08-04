@@ -127,7 +127,7 @@ namespace IntroToVR.Boxing
 
         public static Material CreateGlass(Color color)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            Shader shader = UrpShaders.Lit;
             if (shader == null)
                 return null;
 

@@ -13,7 +13,7 @@ namespace IntroToVR.Boxing
             if (root == null)
                 return;
 
-            Shader lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            Shader lit = UrpShaders.Lit;
             if (lit == null)
                 return;
 

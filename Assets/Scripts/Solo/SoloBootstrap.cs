@@ -259,7 +259,7 @@ namespace IntroToVR.Boxing
             Color colour = hand == HandSide.Left
                 ? new Color(0.85f, 0.12f, 0.18f)
                 : new Color(0.15f, 0.35f, 0.95f);
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            Shader shader = UrpShaders.Lit;
             if (shader == null)
                 return;
 
