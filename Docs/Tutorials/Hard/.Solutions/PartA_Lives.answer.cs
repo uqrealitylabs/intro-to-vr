@@ -3,5 +3,5 @@
 // WorkshopSolutionTests.Hard_DefaultLivesCountdownEndsInKo passes for any of these
 // as long as LoseLife is unchanged.
 
-// TODO: student starting lives (Hard Part A)
+// TODO: Template starting lives (Hard Part A)
 public const int DefaultLives = 5;

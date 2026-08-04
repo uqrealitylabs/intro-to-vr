@@ -1,7 +1,8 @@
-# Hard solution: how to solve the tutorial
+# Hard solution: Bleed, grade, swagger
 
-Instructor copy. Mirrors `../Task/README.md` with the working answers filled in.
-Student task sheet stays clean. This folder stays hidden (dot name).
+Instructor copy for `../Task/README.md`.
+Applying these on **workshop** makes Hard seams match **done**.
+Hidden folder on purpose.
 
 Answer snippets: `PartA_Lives.answer.cs`, `PartB_GradeThresholds.answer.cs`, `PartC_MissBanner.answer.cs`.
 Bonus notes: `BonusQuest.md`.
@@ -11,35 +12,32 @@ Automated lock: `WorkshopSolutionTests` (Hard_*).
 
 Tune lives and KO feel, keep grade thresholds honest with tests, and make a broken streak obvious on the HUD.
 
-## Context for students
+## Context
 
 Blocks that pass you cost lives. At zero lives, `GameSession` ends with `KO` and a letter grade. Accuracy is hits over hits plus misses.
 
-## Part A: Life pressure
+## Quest A: Set the blood budget
 
-1. Open `Assets/Scripts/Solo/BoxingCore.cs`.
-2. Find `ScoreState.DefaultLives` and the TODO marker.
-3. Chill lab answer (recommended):
+In `ScoreState`, chill lab answer:
 
 ```csharp
-// TODO: student starting lives (Hard Part A)
+// TODO: Template starting lives (Hard Part A)
 public const int DefaultLives = 5;
 ```
 
-Chaos hour alternate: `2`. Shipped default before the student edit is `3`.
+Chaos hour alternate: `2`. Template default before the edit is `3`.
 
 4. Save. Play Solo. Let three or five boxes pass you (depending on the value you set) without punching.
 5. Confirm the screen goes redder each clip, then end text shows `KO` plus a grade block.
 
 `LoseLife` must stay as is. Only change the constant.
 
-## Part B: Grade thresholds
+## Quest B: Fix the report card curve
 
-1. Still in `BoxingCore.cs`, find `GradeReport.From` and the TODO marker.
-2. Keep the shipped ladder unless the whole cohort is stuck on `E`. Verified shipped answer:
+Shipped ladder (keep tests green unless the cohort is drowning in `E`):
 
 ```csharp
-// TODO: student grade thresholds (Hard Part B)
+// TODO: Template grade thresholds (Hard Part B)
 string letter =
     accuracy >= 0.98f ? "SSS" :
     accuracy >= 0.94f ? "SS" :
@@ -53,18 +51,16 @@ string letter =
 3. If you soften the ladder, update the grade tests in the same change. Never leave thresholds and tests disagreeing.
 4. Run EditMode tests. `WorkshopSolutionTests.Hard_ShippedGradeThresholdsMatchSolutionsReadme` must stay green for the shipped ladder.
 
-## Part C: Miss banner
+## Quest C: Make a miss feel personal
 
-1. Open `Assets/Scripts/Solo/HitCounter.cs`.
-2. Find `RefreshUI` and the Hard Part C TODO.
-3. Reference answer (already wired on the presentation build via `MissBannerTag`):
+In `HitCounter.MissBannerTag` (called from `RefreshUI`):
 
 ```csharp
-// TODO: student miss banner (Hard Part C)
-string missTag = HitCounter.MissBannerTag(multiplier, missCount);
-// same as:
-// string missTag = multiplier <= 0 && missCount > 0 ? "\nSTREAK BROKEN" : string.Empty;
-m_ComboText.text = $"{title}\n{combo}  ×{multiplier}\nPATTERN {step}/{len}{missTag}";
+// TODO: Template miss banner (Hard Part C)
+public static string MissBannerTag(int multiplierValue, int misses)
+{
+    return multiplierValue <= 0 && misses > 0 ? "\nSTREAK BROKEN" : string.Empty;
+}
 ```
 
 4. Play. Land a few hits, then miss on purpose. HUD should show `STREAK BROKEN` when multiplier is `0` and misses are above zero.
@@ -78,7 +74,7 @@ Short path:
 1. Swap the block mesh in `SoloBootstrap.CreateBlockTemplate` and / or glove mesh under `FightGloveVisuals` / controller gloves.
 2. Keep `BlockMover`, `BlockHitDetector`, trigger collider, kinematic Rigidbody, and `PunchGlove`.
 3. Demo: one good keyboard hit, one life loss, grade still prints.
-4. If they add a new script, they tell the tutor and leave a `// TODO:` at the seam.
+4. If a new script appears, leave a `// TODO:` at the seam saying why.
 
 ## Check you are done
 

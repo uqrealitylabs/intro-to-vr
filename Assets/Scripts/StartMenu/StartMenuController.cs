@@ -85,8 +85,6 @@ namespace IntroToVR.Boxing
         PunchableGlassButton m_SettingsPunch;
         PunchableGlassButton m_QuitPunch;
         PunchableGlassButton m_BackPunch;
-        RectTransform m_MusicPrevButton;
-        RectTransform m_MusicNextButton;
         RectTransform m_VolTrack;
         Image m_VolFill;
         RectTransform m_SwipeFeelTrack;
@@ -94,8 +92,6 @@ namespace IntroToVR.Boxing
         RectTransform m_ConfirmButton;
         RectTransform m_MouseSwipeButton;
         RectTransform m_ArrowKeysButton;
-        TMP_Text m_MusicTitle;
-        TMP_Text m_MusicArtist;
         TMP_Text m_VolumeLabel;
         TMP_Text m_SwipeFeelLabel;
         TMP_Text m_ConfirmLabel;
@@ -120,7 +116,7 @@ namespace IntroToVR.Boxing
         bool m_Started;
         bool m_SettingsOpen;
         // 0 none, 1 start, 2 settings, 3 quit, 4/5 chevrons,
-        // 6/7 music, 8 vol, 9 swipe feel, 10 confirm, 11 mouse swipe, 12 arrows, 13 back
+        // 6 vol, 7 swipe feel, 8 confirm, 9 mouse swipe, 10 arrows, 11 back
         int m_HoverButton;
         float m_NeonNextBurst;
         float m_NeonBurstEnd;
@@ -407,7 +403,7 @@ namespace IntroToVR.Boxing
             sheetGo.transform.SetParent(canvas, false);
             m_SettingsSheet = sheetGo.GetComponent<RectTransform>();
             m_SettingsSheet.anchorMin = m_SettingsSheet.anchorMax = new Vector2(0.5f, 0.5f);
-            m_SettingsSheet.sizeDelta = new Vector2(980f, 820f);
+            m_SettingsSheet.sizeDelta = new Vector2(980f, 680f);
             m_SettingsSheet.anchoredPosition = Vector2.zero;
             sheetGo.SetActive(false);
 
@@ -417,91 +413,73 @@ namespace IntroToVR.Boxing
             m_SettingsGlassFill.color = new Color(0.06f, 0.08f, 0.14f, 0.92f);
 
             CreateFightLabel(
-                m_SettingsSheet, "Sheet Title", "SETTINGS", 48f, new Vector2(0f, 340f), out _,
+                m_SettingsSheet, "Sheet Title", "SETTINGS", 48f, new Vector2(0f, 270f), out _,
                 860f, SettingsInk, 6f);
             CreateFightLabel(
                 m_SettingsSheet, "Sheet Hint", "PC MENU  ·  ESC / BACK TO CLOSE", 16f,
-                new Vector2(0f, 298f), out _, 860f, SettingsMuted, 2f);
-
-            // —— Music row ——
-            CreateSettingsSection(m_SettingsSheet, rounded, "Music Card", new Vector2(0f, 200f), 880f, 130f);
-            CreateFightLabel(
-                m_SettingsSheet, "Music Header", "MUSIC", 18f, new Vector2(-340f, 242f), out _,
-                200f, SettingsBlue, 3f);
-            CreateFightLabel(
-                m_SettingsSheet, "Music Title", string.Empty, 28f, new Vector2(0f, 200f), out m_MusicTitle,
-                520f, SettingsInk, 1f);
-            CreateFightLabel(
-                m_SettingsSheet, "Music Artist", string.Empty, 18f, new Vector2(0f, 164f), out m_MusicArtist,
-                520f, SettingsMuted, 1f);
-            CreateSettingsChip(
-                m_SettingsSheet, pill, "Music Prev", "<", new Vector2(-380f, 190f), out m_MusicPrevButton,
-                72f, 72f, SettingsBlue);
-            CreateSettingsChip(
-                m_SettingsSheet, pill, "Music Next", ">", new Vector2(380f, 190f), out m_MusicNextButton,
-                72f, 72f, SettingsBlue);
+                new Vector2(0f, 228f), out _, 860f, SettingsMuted, 2f);
 
             // —— Volume range ——
-            CreateSettingsSection(m_SettingsSheet, rounded, "Volume Card", new Vector2(0f, 70f), 880f, 100f);
+            CreateSettingsSection(m_SettingsSheet, rounded, "Volume Card", new Vector2(0f, 140f), 880f, 100f);
             CreateFightLabel(
-                m_SettingsSheet, "Volume Header", "VOLUME", 18f, new Vector2(-340f, 100f), out _,
+                m_SettingsSheet, "Volume Header", "VOLUME", 18f, new Vector2(-340f, 170f), out _,
                 200f, SettingsBlue, 3f);
             CreateFightLabel(
-                m_SettingsSheet, "Volume Value", "50%", 22f, new Vector2(360f, 100f), out m_VolumeLabel,
+                m_SettingsSheet, "Volume Value", "50%", 22f, new Vector2(360f, 170f), out m_VolumeLabel,
                 120f, SettingsInk, 1f);
             CreateRangeBar(
-                m_SettingsSheet, pill, "Volume", new Vector2(0f, 48f), 720f,
+                m_SettingsSheet, pill, "Volume", new Vector2(0f, 118f), 720f,
                 out m_VolTrack, out m_VolFill);
 
             // —— Swipe feel range ——
-            CreateSettingsSection(m_SettingsSheet, rounded, "Swipe Card", new Vector2(0f, -50f), 880f, 100f);
+            CreateSettingsSection(m_SettingsSheet, rounded, "Swipe Card", new Vector2(0f, 20f), 880f, 100f);
             CreateFightLabel(
-                m_SettingsSheet, "Swipe Header", "SWIPE FEEL", 18f, new Vector2(-300f, -20f), out _,
+                m_SettingsSheet, "Swipe Header", "SWIPE FEEL", 18f, new Vector2(-300f, 50f), out _,
                 240f, SettingsBlue, 3f);
             CreateFightLabel(
-                m_SettingsSheet, "Swipe Value", "NORMAL", 22f, new Vector2(340f, -20f), out m_SwipeFeelLabel,
+                m_SettingsSheet, "Swipe Value", "NORMAL", 22f, new Vector2(340f, 50f), out m_SwipeFeelLabel,
                 160f, SettingsInk, 1f);
             CreateFightLabel(
-                m_SettingsSheet, "Swipe Soft", "SOFT", 14f, new Vector2(-360f, -72f), out _,
+                m_SettingsSheet, "Swipe Soft", "SOFT", 14f, new Vector2(-360f, -2f), out _,
                 80f, SettingsMuted, 1f);
             CreateFightLabel(
-                m_SettingsSheet, "Swipe Sharp", "SHARP", 14f, new Vector2(360f, -72f), out _,
+                m_SettingsSheet, "Swipe Sharp", "SHARP", 14f, new Vector2(360f, -2f), out _,
                 90f, SettingsMuted, 1f);
             CreateRangeBar(
-                m_SettingsSheet, pill, "Swipe Feel", new Vector2(0f, -72f), 620f,
+                m_SettingsSheet, pill, "Swipe Feel", new Vector2(0f, -2f), 620f,
                 out m_SwipeFeelTrack, out m_SwipeFeelFill);
 
             // —— PC controls (configurable) ——
-            CreateSettingsSection(m_SettingsSheet, rounded, "Controls Card", new Vector2(0f, -210f), 880f, 160f);
+            CreateSettingsSection(m_SettingsSheet, rounded, "Controls Card", new Vector2(0f, -140f), 880f, 160f);
             CreateFightLabel(
-                m_SettingsSheet, "Controls Header", "CONTROLS  ·  PC", 18f, new Vector2(-280f, -148f),
+                m_SettingsSheet, "Controls Header", "CONTROLS  ·  PC", 18f, new Vector2(-280f, -78f),
                 out _, 280f, SettingsBlue, 3f);
             CreateFightLabel(
-                m_SettingsSheet, "Confirm Caption", "CONFIRM START", 18f, new Vector2(-220f, -196f), out _,
+                m_SettingsSheet, "Confirm Caption", "CONFIRM START", 18f, new Vector2(-220f, -126f), out _,
                 280f, SettingsMuted, 1f);
             CreateSettingsChip(
-                m_SettingsSheet, pill, "Confirm Key", "SPACE", new Vector2(260f, -196f),
+                m_SettingsSheet, pill, "Confirm Key", "SPACE", new Vector2(260f, -126f),
                 out m_ConfirmButton, 220f, 56f, SettingsBlue);
             m_ConfirmLabel = m_ConfirmButton.GetComponentInChildren<TMP_Text>();
 
             CreateFightLabel(
-                m_SettingsSheet, "Mouse Caption", "MOUSE SWIPE", 18f, new Vector2(-220f, -258f), out _,
+                m_SettingsSheet, "Mouse Caption", "MOUSE SWIPE", 18f, new Vector2(-220f, -188f), out _,
                 280f, SettingsMuted, 1f);
             CreateSettingsChip(
-                m_SettingsSheet, pill, "Mouse Swipe", "ON", new Vector2(100f, -258f),
+                m_SettingsSheet, pill, "Mouse Swipe", "ON", new Vector2(100f, -188f),
                 out m_MouseSwipeButton, 120f, 56f, SettingsBlue);
             m_MouseSwipeLabel = m_MouseSwipeButton.GetComponentInChildren<TMP_Text>();
 
             CreateFightLabel(
-                m_SettingsSheet, "Arrows Caption", "ARROW KEYS", 18f, new Vector2(280f, -258f), out _,
+                m_SettingsSheet, "Arrows Caption", "ARROW KEYS", 18f, new Vector2(280f, -188f), out _,
                 200f, SettingsMuted, 1f);
             CreateSettingsChip(
-                m_SettingsSheet, pill, "Arrow Keys", "ON", new Vector2(420f, -258f),
+                m_SettingsSheet, pill, "Arrow Keys", "ON", new Vector2(420f, -188f),
                 out m_ArrowKeysButton, 120f, 56f, SettingsBlue);
             m_ArrowKeysLabel = m_ArrowKeysButton.GetComponentInChildren<TMP_Text>();
 
             CreateGlassButton(
-                m_SettingsSheet, pill, white, "Back", "BACK", new Vector2(0f, -340f),
+                m_SettingsSheet, pill, white, "Back", "BACK", new Vector2(0f, -270f),
                 out RectTransform backButton, out Image backImage, out Image backGlow, out m_BackBorder,
                 out m_BackPunch);
             backButton.name = "Back Button";
@@ -617,28 +595,6 @@ namespace IntroToVR.Boxing
 
         void RefreshSettingsLabels()
         {
-            SoundCloudMusic.Track track = SoundCloudMusic.Current;
-            if (m_MusicTitle != null)
-            {
-                StyleSettingsLine(m_MusicTitle, track.title ?? string.Empty, 28f, SettingsInk);
-                m_MusicTitle.textWrappingMode = TextWrappingModes.NoWrap;
-                m_MusicTitle.overflowMode = TextOverflowModes.Truncate;
-                m_MusicTitle.rectTransform.sizeDelta = new Vector2(520f, 40f);
-            }
-
-            if (m_MusicArtist != null)
-            {
-                bool showArtist = !string.IsNullOrWhiteSpace(track.artist);
-                m_MusicArtist.gameObject.SetActive(showArtist);
-                if (showArtist)
-                {
-                    StyleSettingsLine(m_MusicArtist, track.artist, 18f, SettingsMuted);
-                    m_MusicArtist.textWrappingMode = TextWrappingModes.NoWrap;
-                    m_MusicArtist.overflowMode = TextOverflowModes.Truncate;
-                    m_MusicArtist.rectTransform.sizeDelta = new Vector2(520f, 28f);
-                }
-            }
-
             if (m_VolumeLabel != null)
             {
                 int pct = Mathf.RoundToInt(SoundCloudMusic.Volume * 100f);
@@ -1179,11 +1135,11 @@ namespace IntroToVR.Boxing
             m_StartBorder?.SetActive(m_HoverButton == 1);
             m_SettingsBorder?.SetActive(m_HoverButton == 2);
             m_QuitBorder?.SetActive(m_HoverButton == 3);
-            m_BackBorder?.SetActive(m_HoverButton == 13);
+            m_BackBorder?.SetActive(m_HoverButton == 11);
             m_StartPunch?.SetHighlighted(m_HoverButton == 1);
             m_SettingsPunch?.SetHighlighted(m_HoverButton == 2);
             m_QuitPunch?.SetHighlighted(m_HoverButton == 3);
-            m_BackPunch?.SetHighlighted(m_HoverButton == 13);
+            m_BackPunch?.SetHighlighted(m_HoverButton == 11);
             if (m_StartGlow != null)
                 m_StartGlow.rectTransform.localScale = Vector3.one * (m_HoverButton == 1 ? 1.08f : 1f);
             if (m_SettingsGlow != null)
@@ -1242,23 +1198,19 @@ namespace IntroToVR.Boxing
 
             if (m_SettingsOpen)
             {
-                if (Hit(m_MusicPrevButton, screen))
-                    return 6;
-                if (Hit(m_MusicNextButton, screen))
-                    return 7;
                 if (Hit(m_VolTrack, screen))
-                    return 8;
+                    return 6;
                 if (Hit(m_SwipeFeelTrack, screen))
-                    return 9;
+                    return 7;
                 if (Hit(m_ConfirmButton, screen))
-                    return 10;
+                    return 8;
                 if (Hit(m_MouseSwipeButton, screen))
-                    return 11;
+                    return 9;
                 if (Hit(m_ArrowKeysButton, screen))
-                    return 12;
+                    return 10;
                 RectTransform back = FindBackButton();
                 if (back != null && RectTransformUtility.RectangleContainsScreenPoint(back, screen, null))
-                    return 13;
+                    return 11;
                 return 0;
             }
 
@@ -1406,37 +1358,22 @@ namespace IntroToVR.Boxing
             int hover = ResolveHoverButton();
             if (m_SettingsOpen)
             {
-                if (hover == 13)
+                if (hover == 11)
                 {
                     m_BackPunch?.PulsePunch();
                     CloseSettings();
                 }
-                else if (hover == 6)
-                {
-                    SoundCloudMusic.Cycle(-1);
-                    RefreshSettingsLabels();
-                }
-                else if (hover == 7)
-                {
-                    SoundCloudMusic.Cycle(1);
-                    RefreshSettingsLabels();
-                    SoundCloudMusic.RefreshTitleViaOEmbed(title =>
-                    {
-                        if (m_MusicTitle != null)
-                            StyleSettingsLine(m_MusicTitle, title, 28f, SettingsInk);
-                    });
-                }
-                else if (hover == 10)
+                else if (hover == 8)
                 {
                     SoundCloudMusic.ConfirmKeyIndex = (SoundCloudMusic.ConfirmKeyIndex + 1) % 3;
                     RefreshSettingsLabels();
                 }
-                else if (hover == 11)
+                else if (hover == 9)
                 {
                     SoundCloudMusic.MouseSwipeEnabled = !SoundCloudMusic.MouseSwipeEnabled;
                     RefreshSettingsLabels();
                 }
-                else if (hover == 12)
+                else if (hover == 10)
                 {
                     SoundCloudMusic.ArrowKeysEnabled = !SoundCloudMusic.ArrowKeysEnabled;
                     RefreshSettingsLabels();

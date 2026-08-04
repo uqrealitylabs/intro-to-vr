@@ -4,9 +4,9 @@
 
 using NUnit.Framework;
 
-// TODO: student pattern test (Medium Part A)
+// TODO: Template pattern test (Medium Part A)
 [Test]
-public void StudentPatternSliceAndMissZeroesMultiplier()
+public void TemplatePatternSliceAndMissZeroesMultiplier()
 {
     var score = new ScoreState();
     score.BeginPattern(4);

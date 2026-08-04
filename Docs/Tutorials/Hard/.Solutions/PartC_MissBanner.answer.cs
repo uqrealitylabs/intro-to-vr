@@ -1,7 +1,8 @@
 // VERIFIED Hard Part C answer (instructor).
-// Locked by WorkshopSolutionTests.Hard_MissBannerAppearsOnlyAfterBrokenStreak.
+// Workshop template returns empty. Done returns STREAK BROKEN after a broken streak.
 
-// TODO: student miss banner (Hard Part C)
-string missTag = HitCounter.MissBannerTag(multiplier, missCount);
-// which is the same as:
-// string missTag = multiplier <= 0 && missCount > 0 ? "\nSTREAK BROKEN" : string.Empty;
+// TODO: Template miss banner (Hard Part C)
+public static string MissBannerTag(int multiplierValue, int misses)
+{
+    return multiplierValue <= 0 && misses > 0 ? "\nSTREAK BROKEN" : string.Empty;
+}

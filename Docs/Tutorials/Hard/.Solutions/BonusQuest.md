@@ -1,6 +1,6 @@
 # Bonus Quest outline (instructor)
 
-Goal: student swaps block and / or glove visuals without breaking hit rules.
+Goal: swap block and / or glove visuals without breaking hit rules.
 
 ## Safe swap path
 

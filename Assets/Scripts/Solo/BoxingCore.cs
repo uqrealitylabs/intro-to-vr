@@ -111,7 +111,7 @@ namespace IntroToVR.Boxing
 
     public sealed class ScoreState
     {
-        // TODO: student starting lives (Hard Part A)
+        // TODO: Template starting lives (Hard Part A)
         public const int DefaultLives = 3;
         public const int DefaultPatternLength = 4;
 
@@ -230,7 +230,7 @@ namespace IntroToVR.Boxing
             float accuracy = total <= 0 ? 0f : hits / (float)total;
             float hitShare = accuracy;
             float missShare = 1f - hitShare;
-            // TODO: student grade thresholds (Hard Part B)
+            // TODO: Template grade thresholds (Hard Part B)
             string letter =
                 accuracy >= 0.98f ? "SSS" :
                 accuracy >= 0.94f ? "SS" :
@@ -244,10 +244,9 @@ namespace IntroToVR.Boxing
 
         public string FormatSummary()
         {
-            // TODO: student grade copy (Medium Part C)
-            return $"GRADE {Letter}\n" +
-                   $"Score {Score}\n" +
-                   $"Hits {(HitShare * 100f):0.#}%   Miss {(MissShare * 100f):0.#}%";
+            // TODO: Template grade copy (Medium Part C)
+            // Template: letter only. Apply Medium/.Solutions to match done (Score + shares).
+            return $"GRADE {Letter}";
         }
     }
 

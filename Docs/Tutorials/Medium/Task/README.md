@@ -1,66 +1,77 @@
-# Medium: Pattern points and throw feel
+# Medium: Make the rooftop throw hands
 
-You know lists and loops from COMP2002 energy. A boxing combo is just a short list of cues. Each correct cue is worth `1 / length` of the combo pot. Miss the pattern and the multiplier drops to 0.
+Easy was graffiti. Medium is feel. You are going to prove the combo maths, stop the blocks from floating in like tired pigeons, and make the end of round sound like a result, not a spreadsheet dump.
 
-## Read first (10 minutes)
+You already know lists and loops from COMP2002 energy. A boxing combo is just a short list. Each clean cue is `1 / length` of the pot. Botch it and the multiplier drops to zero like your WiFi in the labs.
 
-Open these and skim comments only:
+## Spy on the machinery (10 minutes, comments only)
 
-1. `ScoreState` inside `Assets/Scripts/Solo/BoxingCore.cs`
-2. `BlockMover.cs` (the arc throw)
-3. `GameSession.cs` (letter grade at the end)
+1. `ScoreState` in `Assets/Scripts/Solo/BoxingCore.cs` (the rules brain)
+2. `BlockMover.cs` (the thing that actually flies at your face)
+3. `GameSession.cs` (who yells KO or CLEAR at the end)
 
-Python map:
+Python map, no mysticism:
 
 ```text
-ScoreState  ~  a small class holding score dict fields
-RegisterHit ~  pure rule, easy to unit test
-BlockMover  ~  each frame moves an object (your game loop body)
+ScoreState   ~  a score dict with methods
+RegisterHit  ~  pure function, perfect for a unit test
+BlockMover   ~  the body of your game loop
 ```
 
-## Part A: Prove the pattern maths
+## Quest A: Catch the cheat with a test
 
-Open `Assets/Tests/EditMode/BoxingCoreTests.cs`.
+Do not trust vibes. Force the maths to confess.
 
-Add a test that:
+1. Open `Assets/Tests/EditMode/BoxingCoreTests.cs`.
+2. There is a stub called `TemplatePatternSliceAndMissZeroesMultiplier` that currently taps out with `Inconclusive`.
+3. Make it real:
 
-1. Calls `BeginPattern(4)`
-2. Registers one hit with base `100`
-3. Expects `25` points
-4. Registers a miss and expects multiplier `0`
+- `BeginPattern(4)`
+- one hit with base `100`
+- expect `25` points (because `100 / 4`)
+- miss, then expect multiplier `0`
 
 ```csharp
-// TODO: student pattern test (Medium Part A)
+// TODO: Template pattern test (Medium Part A)
 ```
 
-Run EditMode tests from Unity Test Runner or your tutor's `tools/scripts/check` path.
+4. **Window → General → Test Runner → EditMode**. Green or it did not happen.
 
-## Part B: Tune the throw
+## Quest B: Stop the sleepy throws
 
-In `BlockSpawner`, find `m_ThrowSeconds` (Inspector or the SerializeField default).
+Right now the template throws are floaty on purpose. You are the rival coach. Tighten them until they feel tossed on the beat.
 
-Make throws feel snappier or floatier for your song. Keep them hittable.
+1. Open `Assets/Scripts/Solo/BlockSpawner.cs`.
+2. Find `m_ThrowSeconds` next to the TODO.
+3. Put it somewhere your hands can actually win (about `0.7` to `1.6` seconds). Snappy is fun. Unfair is not.
 
 ```csharp
-// TODO: student throw seconds (Medium Part B)
+// TODO: Template throw seconds (Medium Part B)
 ```
 
-Optional: nudge `arcHeight` in `SpawnCue` when the mover is configured.
+Optional flex: nudge `mover.arcHeight` in `SpawnCue` so uppercuts have a little more drama.
 
-## Part C: Grade copy
+Win condition: you can feel the difference in Play Mode without needing a stopwatch sermon.
 
-In `GradeReport.FormatSummary`, change the wording so it still shows letter, score, hit share, miss share. Keep it readable on the rooftop UI.
+## Quest C: Make the final card smack
+
+End of round already knows your letter grade, score, and hit versus miss share. The template only prints the letter. Finish the roast.
+
+1. Open `GradeReport.FormatSummary` in `BoxingCore.cs`.
+2. Keep letter, score, hit share, and miss share on screen. Wording can be yours. Do not delete the numbers.
 
 ```csharp
-// TODO: student grade copy (Medium Part C)
+// TODO: Template grade copy (Medium Part C)
 ```
 
-## New script rule
+Win condition: after CLEAR or KO you still see a letter and percentages, not a blank stare.
 
-Need a new script? Tell your tutor. Add `// TODO:` at the customisation seam. Prefer editing `ScoreState` or `BlockMover` over inventing `AwesomeManager.cs`.
+## House rules
 
-## Done when
+Prefer editing these files over inventing `AwesomeManager.cs`. New script? Leave a `// TODO:` at the top saying why.
 
-1. Your new test is green.
-2. You can feel the throw change in Play Mode.
-3. End of round text still shows a letter grade and percentages.
+## You are done when
+
+1. Your pattern test is green.
+2. Throws feel intentional.
+3. The end card still shows grade letter and hit / miss shares.

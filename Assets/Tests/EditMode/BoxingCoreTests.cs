@@ -165,9 +165,18 @@ namespace IntroToVR.Boxing.Tests
             Assert.That(score.PatternStep, Is.EqualTo(1));
 
             Assert.That(score.LoseLife(), Is.False);
-            Assert.That(score.Lives, Is.EqualTo(2));
+            Assert.That(score.Lives, Is.EqualTo(ScoreState.DefaultLives - 1));
             Assert.That(score.Multiplier, Is.Zero);
             Assert.That(score.PatternStep, Is.Zero);
+        }
+
+        [Test]
+        public void TemplatePatternSliceAndMissZeroesMultiplier()
+        {
+            // TODO: Template pattern test (Medium Part A)
+            // Remove Inconclusive and fill asserts. See Medium/.Solutions/README.md
+            Assert.Inconclusive(
+                "Template stub. Follow Docs/Tutorials/Medium/.Solutions/README.md Part A.");
         }
 
         [Test]

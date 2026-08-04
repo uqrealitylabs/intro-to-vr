@@ -2,7 +2,7 @@
 // Must still expose letter, score, hit share, miss share.
 // Locked by WorkshopSolutionTests.Medium_GradeSummaryKeepsLetterScoreAndShares.
 
-// TODO: student grade copy (Medium Part C)
+// TODO: Template grade copy (Medium Part C)
 public string FormatSummary()
 {
     return $"GRADE {Letter}\n" +

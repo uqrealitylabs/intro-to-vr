@@ -29,9 +29,9 @@ VR glove contact -> PunchCue -> shared rules -> score / combo / lives / grade
 
 | Path | Folder | Vibe |
 |---|---|---|
-| Easy | [Easy/Task](Easy/Task/README.md) | Tint and labels. Leave fingerprints. |
-| Medium | [Medium/Task](Medium/Task/README.md) | Pattern maths, throw feel, grade copy. |
-| Hard | [Hard/Task](Hard/Task/README.md) | Lives, KO, thresholds, Bonus Quest assets. |
+| Easy | [Easy/Task](Easy/Task/README.md) | Claim the rooftop. Paint the plastic, nickname the board. |
+| Medium | [Medium/Task](Medium/Task/README.md) | Make it throw hands. Combo maths, rival throws, end card roast. |
+| Hard | [Hard/Task](Hard/Task/README.md) | Bleed, grade, swagger. Blood budget, curve, miss sting, fashion week. |
 
 Instructor answers live in each difficulty's hidden `.Solutions/` folder. Students should not open those during the lab.
 
@@ -53,7 +53,7 @@ By the end, students can:
 - Open `StartMenu` (or `Solo`), press Play, and confirm the song picker before editing.
 - Confirm the Console has no red compile errors.
 - Keep movements compact. Do not punch hard or lock joints.
-- If you add a new script, tell your tutor and leave a `// TODO:` at the edit seam.
+- If you add a new script, leave a `// TODO:` at the edit seam.
 
 ## Five Unity words
 

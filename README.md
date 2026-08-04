@@ -5,16 +5,19 @@ Unity 6 rhythm boxing on the Creed rooftop. Plastic cue boxes get thrown at you 
 Built for Aussie uni students who know COMP1001 / COMP2002 style Python and maybe a bit of QTAC stress. You do not need prior Unity. You do need curiosity and a willingness to miss a punch in front of your lab partner.
 
 Facilitator running sheet: [`Flow.md`](Flow.md)  
-Student lessons: [`Docs/README.md`](Docs/README.md)
+Lab sheets: [`Docs/README.md`](Docs/README.md)
 
 ## Branches
 
 | Branch | What it is |
 |---|---|
-| `workshop` | Student lab branch. Tasks under `Docs/Tutorials/{Easy,Medium,Hard}/Task/` |
-| `done` | Completed fight club game (spoilers, instructor demos) |
+| `workshop` | **Template.** Playable Fight Club with Easy / Medium / Hard TODO seams left open. |
+| `done` | **Completed game.** Same project with every tutorial seam already filled in. |
 
-Instructor answers sit in each difficulty's hidden `.Solutions/` folder.
+Lab sheets: `Docs/Tutorials/{Easy,Medium,Hard}/Task/`  
+Solve path: each difficulty's hidden `.Solutions/README.md`  
+
+Follow `.Solutions` on `workshop` and the game behaves like `done`.
 
 ## Open the project
 
@@ -96,7 +99,7 @@ ProjectSettings/          Unity project config
 tools/scripts/check       Format / structure gate
 ```
 
-### Scripts students touch most
+### Scripts the Template quests touch most
 
 | Script | Job |
 |---|---|
@@ -121,7 +124,7 @@ Python brain map: `ScoreState` is your score dict. `Update()` is the game loop b
 | Medium | [`Docs/Tutorials/Medium/Task`](Docs/Tutorials/Medium/Task/README.md) |
 | Hard | [`Docs/Tutorials/Hard/Task`](Docs/Tutorials/Hard/Task/README.md) |
 
-If you add a **new** `.cs` file, tell your tutor and leave a `// TODO:` at the edit seam so it stays searchable. Prefer small edits on the files above.
+If you add a **new** `.cs` file, leave a `// TODO:` at the edit seam so it stays searchable. Prefer small edits on the files above.
 
 ### Bonus Quest
 

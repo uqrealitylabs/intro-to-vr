@@ -1,59 +1,68 @@
-# Hard: Lives, KO, and a grade that means something
+# Hard: Bleed, grade, swagger
 
-This is the "you actually read the call stack" tier. Still not a thesis. Still fun.
+This is the "I actually opened the call stack" tier. Still not a thesis. Still meant to be fun.
 
-## Context
+You already have punches, patterns, and a board that brags. Hard is about pressure: how fast the rooftop kills you, how mean the letter grades are, and whether a broken streak feels like a gut punch.
 
-Blocks that pass you cost lives. At zero lives, `GameSession` ends the turn with a KO line and a letter grade. Accuracy is hits over hits plus misses. The UI shows hit share and miss share like a tiny probability distribution.
+## What the ring already does
 
-## Part A: Life pressure
+Miss a block on purpose and it clips you. Lives drop. Screen goes redder. At zero you KO and still get a letter grade based on hit share versus miss share. That distribution is the tiny Beat Saber style report card. You are tuning the drama, not inventing accounting software.
 
-In `ScoreState`, default lives is `3`.
+## Quest A: Set the blood budget
 
-Change starting lives to `5` for a chill lab, or `2` for chaos hour. Keep `LoseLife` behaviour.
-
-```csharp
-// TODO: student starting lives (Hard Part A)
-```
-
-Play until you die on purpose. Confirm the end text says `KO` and still prints the grade block.
-
-## Part B: Grade thresholds
-
-In `GradeReport.From`, the letter thresholds are plain if ladder.
-
-Nudge them so your cohort's average clear lands on `A` or `B`, not a sea of `E`.
-
-Add or adjust a unit test that locks your new thresholds.
+1. Open `ScoreState` in `Assets/Scripts/Solo/BoxingCore.cs`.
+2. `DefaultLives` starts at `3`.
+3. Chill lab: try `5`. Chaos hour: try `2`. Keep `LoseLife` alone. Only the constant.
 
 ```csharp
-// TODO: student grade thresholds (Hard Part B)
+// TODO: Template starting lives (Hard Part A)
 ```
 
-## Part C: Pattern aware UI
+4. Play. Let boxes eat you. Confirm `KO` and the grade block still show up.
 
-`HitCounter.RefreshUI` already shows `PATTERN step/length`.
+Win condition: dying on purpose feels like a choice you made, not a mystery crash.
 
-Make the combo title flash something obvious when `multiplier` is `0` after a miss (text only is enough). Keep it tasteful. No rainbow crime.
+## Quest B: Fix the report card curve
+
+1. In the same file, find `GradeReport.From` and the letter ladder.
+2. Nudge thresholds so a normal clear lands on `A` or `B`, not a parade of `E`s that makes everyone hate Unity.
+3. Update or add a unit test that locks *your* ladder. Thresholds without tests are just opinions.
 
 ```csharp
-// TODO: student miss banner (Hard Part C)
+// TODO: Template grade thresholds (Hard Part B)
 ```
 
-## Bonus Quest (same session or take home)
+Win condition: EditMode agrees with the curve you shipped.
 
-Swap boxes and / or gloves to an asset of your choice.
+## Quest C: Make a miss feel personal
 
-Rules are in `Flow.md` under Bonus Quest. Write a short lab note:
+The combo panel already shows pattern step. When your multiplier dies, the board should say so without a TED talk.
 
-1. What mesh you used
-2. Which components you kept
-3. Screenshot or 10 second phone clip
+1. Open `HitCounter.RefreshUI`.
+2. When multiplier is `0` and you have misses, show a short sting (text only). Tasteful. No rainbow crime.
 
-If you add a new script for the swap, tell your tutor and leave `// TODO:` at the seam.
+```csharp
+// TODO: Template miss banner (Hard Part C)
+```
 
-## Done when
+Win condition: land a few hits, whiff on purpose, and the HUD calls you out.
 
-1. You can KO yourself and see the grade.
-2. Tests cover your threshold change.
-3. Miss state is obvious on the HUD.
+## Bonus Quest: Fashion week on the rooftop
+
+Swap the block mesh and / or gloves to any asset you like (Asset Store, Blender export, cursed rubber duck).
+
+Keep the fight brain attached:
+
+- `BlockMover`, `BlockHitDetector`, trigger collider, kinematic Rigidbody
+- `PunchGlove` on gloves
+
+Write a three line lab note: mesh used, components kept, proof (screenshot or 10 second clip).
+
+New script? Leave a `// TODO:` at the seam saying why. Details also live in `Flow.md` under Bonus Quest.
+
+## You are done when
+
+1. You can KO yourself and still get a grade.
+2. Tests match your thresholds.
+3. A dead streak is obvious on the HUD.
+4. (Bonus) Your custom look still punches clean.

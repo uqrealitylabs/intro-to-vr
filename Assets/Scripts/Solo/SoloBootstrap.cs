@@ -100,7 +100,7 @@ namespace IntroToVR.Boxing
             block.transform.localScale = new Vector3(0.46f, 0.46f, 0.38f);
 
             Renderer blockRenderer = block.GetComponent<Renderer>();
-            // TODO: student tint (Easy Part A)
+            // TODO: Template tint (Easy Part A)
             Material blockMaterial = GlassBlockMesh.CreateGlass(new Color(0.42f, 0.88f, 1f, 0.78f));
             if (blockMaterial != null)
                 blockRenderer.sharedMaterial = blockMaterial;

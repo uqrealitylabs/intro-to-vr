@@ -1,20 +1,24 @@
 # Unity Boxing Workshop
 
-This workshop teaches Unity through a small rhythm boxing game students can see, hear, and punch. The `done` branch is the complete game. Lab tasks add small things on top.
+This workshop teaches Unity through a small rhythm boxing game students can see, hear, and punch.
+
+- `workshop` is the **Template**: playable, with TODO seams for Easy / Medium / Hard.
+- `done` is the **finished** Fight Club build (all seams filled).
+- Hidden `.Solutions/README.md` files teach how to fill the Template so it matches `done`.
 
 Audience vibe: Aussie uni students who know COMP1001 / COMP2002 style Python and maybe QTAC stress. Facilitator script: [`../Flow.md`](../Flow.md).
 
 ## Choose a difficulty
 
-| Path | Folder | Best for |
+| Path | Folder | Vibe |
 |---|---|---|
-| Easy | [Tutorials/Easy/Task](Tutorials/Easy/Task/README.md) | New to Unity. Tint, labels, find components. |
-| Medium | [Tutorials/Medium/Task](Tutorials/Medium/Task/README.md) | Pattern maths, throw feel, grade copy, tests. |
-| Hard | [Tutorials/Hard/Task](Tutorials/Hard/Task/README.md) | Lives, KO, grade thresholds, Bonus Quest assets. |
+| Easy | [Tutorials/Easy/Task](Tutorials/Easy/Task/README.md) | Claim the rooftop. Recolour ammo, nickname the board. |
+| Medium | [Tutorials/Medium/Task](Tutorials/Medium/Task/README.md) | Make it throw hands. Prove combo maths, fix floaty throws, finish the end card. |
+| Hard | [Tutorials/Hard/Task](Tutorials/Hard/Task/README.md) | Bleed, grade, swagger. Lives, curve, miss sting, optional fashion week. |
 
 Instructor answers sit in each difficulty's hidden `.Solutions/` folder. Students stay out during the lab.
 
-If you create a new script, tell your tutor and leave a `// TODO:` at the edit seam so it stays searchable.
+If you create a new script, leave a `// TODO:` at the edit seam so it stays searchable.
 
 ## Choose a route (legacy track)
 
@@ -31,10 +35,10 @@ Students may switch routes at any checkpoint.
 | Time | Activity | Checkpoint |
 |---:|---|---|
 | 0:00 | Welcome, safety, demo reel from Flow.md | Project opens without compile errors |
-| 0:20 | Easy task | One visual change ships in Play Mode |
-| 0:50 | Medium task | Pattern test green, throw feels intentional |
+| 0:20 | Easy: Claim the rooftop | Your tint and board nickname read across the room |
+| 0:50 | Medium: Make it throw hands | Pattern test green, throws feel tossed |
 | 1:30 | Break | Wipe headsets |
-| 1:40 | Hard task or Bonus Quest | KO path or asset swap demoed |
+| 1:40 | Hard: Bleed, grade, swagger | KO on purpose, miss sting shows, optional fashion week |
 | 2:25 | Showcase | Students explain one design decision |
 | 2:55 | Exit ticket | Seed, shared rules, verified vs vibes |
 
@@ -56,7 +60,7 @@ Students may switch routes at any checkpoint.
 
 ## Code workflow
 
-Working reference code lives in `Assets/Scripts/{StartMenu,Solo,Multiplayer}/`. Student templates live in [`Code/`](Code/). Do not replace working files during the workshop. Edit a branch, one TODO at a time, and use the diff to discuss what changed.
+Working reference code lives in `Assets/Scripts/{StartMenu,Solo,Multiplayer}/`. Template snippets live in [`Code/`](Code/). Do not replace working files during the workshop. Edit a branch, one TODO at a time, and use the diff to discuss what changed.
 
 ## Safety and access
 

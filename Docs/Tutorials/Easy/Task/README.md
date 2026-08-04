@@ -1,54 +1,56 @@
-# Easy: Make it yours (without breaking the fight)
+# Easy: Claim the rooftop
 
-Welcome. You already survived COMP1001 style thinking. Unity is just objects with little scripts glued on.
+You are not building a calculator with fists. The ring already works. Your job is to make it look like *your* Fight Club so when your lab partner glances over they know whose build is whose.
 
-This task is small on purpose. You are not rewriting Beat Saber. You are leaving fingerprints on a finished ring.
+Same brain you used in COMP1001: find the thing, change one value, check it still runs.
 
-## Before you edit
+## Warm up (2 minutes)
 
-1. Open the project on the branch your tutor names (often a workshop branch). The `done` branch is the spoilers build.
-2. Press Play once on keyboard. ASD is left hand. JKL is right hand. Esc pauses.
-3. In Hierarchy, find the punch block template and the score text. Click around. Curiosity is free.
+1. Branch: `workshop`. `done` is spoilers.
+2. Play. ASD left glove, JKL right, Esc pause.
+3. Punch one block. Miss one on purpose. Feel the red creep in. That is the game. You are only decorating it today.
 
-## What you will change
+## Quest A: Recolour the ammo
 
-Two tiny presentation tweaks. Rules stay put.
+Those flying slabs are cheap plastic with enamel symbols. Right now they all look like the same icy cyan. Make them yours.
 
-### Part A: Plastic tint
-
-Open `Assets/Scripts/Solo/SoloBootstrap.cs` and find `CreateBlockTemplate`.
-
-Find the `GlassBlockMesh.CreateGlass(...)` colour.
-
-Change it to a tint you like (still mostly bright so cues stay readable).
-
-Leave a marker so your tutor can grep your work:
+1. Open `Assets/Scripts/Solo/SoloBootstrap.cs`.
+2. Find `CreateBlockTemplate` and the `GlassBlockMesh.CreateGlass(...)` colour.
+3. Pick a tint that still reads in bright lab lights. Hot pink, mango, toxic green, whatever. Just not "I spilled ink on the camera".
+4. Leave the breadcrumb:
 
 ```csharp
-// TODO: student tint (Easy Part A)
+// TODO: Template tint (Easy Part A)
 ```
 
-### Part B: Scoreboard wording
+Win condition: from the player view you can tell your blocks from the default without squinting.
 
-Open `Assets/Scripts/Solo/HitCounter.cs` and find `RefreshUI`.
+## Quest B: Rename the pride meter
 
-Change the score line label from `SCORE` to something that still fits (examples: `PTS`, `RING`, your lab group name in ALL CAPS under 8 letters).
+The top left readouts already track points, hits, misses, and lives. You are not inventing a score system. You are giving the board a nickname so it feels like a gym chalk board, not an ERP dashboard.
+
+1. Open `Assets/Scripts/Solo/HitCounter.cs` and find `RefreshUI`.
+2. Change the `SCORE` word only. Keep `HITS`, `MISS`, and `LIVES` so the board still makes sense.
+3. Ideas: `RING`, `CLUB`, `HYPE`, your group code in ALL CAPS (max 8 letters).
 
 ```csharp
-// TODO: student scoreboard label (Easy Part B)
+// TODO: Template scoreboard label (Easy Part B)
 ```
 
-## New script rule
+Win condition: you can read your label in Play Mode and lives still show.
 
-If you invent a brand new `.cs` file, tell your tutor before you sink an hour into it. Put a `// TODO:` at the top explaining why the new file exists. Most Easy work does not need a new file.
+## Rules of the house
 
-## Check you are done
+- No new `.cs` file unless you leave a `// TODO:` at the top explaining why it exists.
+- If Play Mode dies, undo and try a smaller colour change.
 
-1. Play Mode still launches.
-2. Blocks still fly and shatter on a good punch.
-3. Lives still show on the scoreboard.
-4. Your tint and label are obvious from the player view.
+## You are done when
 
-## Stretch (optional, still Easy)
+1. Play Mode boots clean.
+2. Blocks still shatter when you nail them.
+3. Lives still show.
+4. Your tint and label are obvious across the room.
 
-Rename the pause button labels in the pause UI host if you can find them without panic. If you cannot find them in five minutes, stop. That is fine.
+## Optional cheeky stretch
+
+Rename pause buttons in `PauseMenuHost` if you find them in under five minutes. Otherwise leave it. The rooftop does not care.

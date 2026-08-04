@@ -1,6 +1,5 @@
 // VERIFIED Medium Part B answer (instructor).
-// Sweet band proven hittable in lab: 1.0f to 1.6f. Default ships at 1.35f.
-// WorkshopSolutionTests.Medium_ThrowSecondsDefaultIsHittableBand locks the band.
+// Workshop template ships floaty at 2.4f. Done / Solutions uses ~1.15f (sweet band 0.7 to 1.6).
 
-// TODO: student throw seconds (Medium Part B)
+// TODO: Template throw seconds (Medium Part B)
 float m_ThrowSeconds = 1.15f;

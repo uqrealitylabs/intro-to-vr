@@ -124,7 +124,7 @@ namespace IntroToVR.Boxing
         {
             if (m_ScoreText != null)
             {
-                // TODO: student scoreboard label (Easy Part B)
+                // TODO: Template scoreboard label (Easy Part B)
                 m_ScoreText.text =
                     $"SCORE  {score}\nHITS {hitCount}   MISS {missCount}\nLIVES {lives}";
             }
@@ -134,16 +134,21 @@ namespace IntroToVR.Boxing
                 string title = string.IsNullOrEmpty(m_ComboTitle) ? "COMBO" : m_ComboTitle;
                 int step = m_State.PatternStep;
                 int len = m_State.PatternLength;
-                // TODO: student miss banner (Hard Part C) can swap this tag
+                // TODO: Template miss banner (Hard Part C) can swap this tag
                 string missTag = MissBannerTag(multiplier, missCount);
                 m_ComboText.text = $"{title}\n{combo}  ×{multiplier}\nPATTERN {step}/{len}{missTag}";
             }
         }
 
-        /// <summary>Pure HUD helper so Hard Part C stays unit-testable.</summary>
+        /// <summary>
+        /// Pure HUD helper for Hard Part C. Workshop template returns empty until
+        /// Hard/.Solutions is applied (then it matches the done branch).
+        /// </summary>
         public static string MissBannerTag(int multiplierValue, int misses)
         {
-            return multiplierValue <= 0 && misses > 0 ? "\nSTREAK BROKEN" : string.Empty;
+            // TODO: Template miss banner (Hard Part C)
+            // Solution: return multiplierValue <= 0 && misses > 0 ? "\nSTREAK BROKEN" : string.Empty;
+            return string.Empty;
         }
     }
 }
