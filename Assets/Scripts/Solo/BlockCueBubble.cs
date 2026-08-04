@@ -23,7 +23,7 @@ namespace IntroToVR.Boxing
             quad.transform.localScale = new Vector3(55f, 40f, 1f);
             Object.Destroy(quad.GetComponent<Collider>());
             var renderer = quad.GetComponent<Renderer>();
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+            Shader shader = UrpShaders.Unlit ?? Shader.Find("Unlit/Color");
             var mat = new Material(shader);
             Color bubble = new(0.95f, 0.95f, 0.98f, 1f);
             if (mat.HasProperty("_BaseColor"))
