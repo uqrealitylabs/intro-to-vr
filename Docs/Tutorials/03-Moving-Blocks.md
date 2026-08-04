@@ -1,81 +1,25 @@
-# 03 — Moving Blocks
+# 03 Moving Blocks
 
-## Goals
+`BlockMover` captures a direction when enabled, then moves along that direction every frame with a light throw arc. Capturing once matters: a block should not U turn after it passes a moving headset.
 
-- Implement Beat Saber–style motion: blocks travel toward the player each frame.
-- Destroy blocks that pass the player (a miss).
+## Inspector setup
 
-## Concepts
+1. Open the `Punch Block` prefab.
+2. Set **Speed** around `4` metres per second (spawner often overrides this from throw timing).
+3. Set **Destroy Past Target Distance** to `2`.
+4. Leave **Target** empty; the spawner assigns the current camera.
 
-```text
-on enable / when target assigned:
-  m_MoveDirection = normalize(playerPosition - blockPosition)   // locked in
+## Read the code
 
-each frame:
-  blockPosition += m_MoveDirection * speed * deltaTime
-  if block has passed player by N meters → Destroy
-```
+In `BlockMover.cs`, locate:
 
-Direction is **cached** so blocks keep flying forward (Beat Saber style) instead of homing and turning around after a miss.
+- `CacheMoveDirection()` computes a normalised spawn to player direction
+- `Time.deltaTime` keeps movement independent of frame rate
+- `Vector3.Dot` measures whether the block crossed the target plane
+- `RegisterPassThrough()` costs a life and resets the streak once, before cleanup
 
-## Editor setup
+## Quick test
 
-1. Ensure your Block prefab has **Block Mover**.
-2. Set **Speed** to about `3`.
-3. You can leave **Target** empty for now — `BlockSpawner` assigns it at runtime.
+Place one prefab instance several metres in front of the camera, assign the camera as Target, and enter Play Mode. It should arc through the target, cost one life, then disappear.
 
-## Student tasks
-
-1. Copy `Docs/Code/Templates/BlockMover.cs` over `Assets/Scripts/Boxing/BlockMover.cs`.
-2. Implement `GetMoveDirection()` and the movement / miss logic in `Update()`.
-3. Enter Play Mode, place one Block in front of the camera, assign **Target** to Main Camera, and verify it flies toward you.
-
-## Template code
-
-See [`../Code/Templates/BlockMover.cs`](../Code/Templates/BlockMover.cs).
-
-Key blanks:
-
-```csharp
-void Update()
-{
-    // TODO: move along m_MoveDirection with m_Speed * Time.deltaTime
-    // TODO: destroy if past target along that direction
-}
-
-void CacheMoveDirection()
-{
-    // TODO: toward m_Target, or Vector3.back
-}
-```
-
-## Solution code
-
-See [`../Code/Solutions/BlockMover.cs`](../Code/Solutions/BlockMover.cs) and `Assets/Scripts/Boxing/BlockMover.cs`.
-
-Core idea:
-
-```csharp
-// Direction is cached once (OnEnable / when target is assigned) so the block
-// keeps flying forward instead of turning around after it passes the player.
-transform.position += m_MoveDirection * (m_Speed * Time.deltaTime);
-
-float distanceAlongPath = Vector3.Dot(transform.position - m_Target.position, m_MoveDirection);
-if (distanceAlongPath > 0f)
-    m_HasPassedTarget = true;
-
-if (m_HasPassedTarget && distanceAlongPath > m_DestroyPastTargetDistance)
-    Destroy(gameObject);
-```
-
-The cached direction + dot-product check detects when the block has crossed past the player.
-
-## Checkpoint
-
-- [ ] Block moves smoothly toward the camera
-- [ ] Block destroys itself after passing the player
-- [ ] Speed is tunable in the Inspector
-
-## Next
-
-→ [04 — Spawning Blocks](04-Spawning-Blocks.md)
+Next: [04 Seeded Spawning](04-Spawning-Blocks.md)

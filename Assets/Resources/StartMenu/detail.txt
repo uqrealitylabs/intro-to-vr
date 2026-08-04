@@ -1,0 +1,89 @@
+# StartMenu detail lines. Prefix: solo: / multi: / any:
+# Rich text: <color>, <b>, <i> · Anim: <wave>, <pulse>, <flicker>, <shake>
+#
+# Fight Club · boxing lore · famous fight lines (short, menu-safe paraphrases / classics)
+
+# --- Fight Club energy ---
+any: <flicker><color=#FF2A44>The first rule</color></flicker> of Fight Club is… you do not talk about Fight Club!
+any: The second rule of Fight Club is you do <b>not</b> talk about Fight Club - period.
+any: <wave><color=#FF4466>It's only after we've lost everything</color></wave> that we're free to do anything…
+any: I am Jack's <pulse><b>complete lack of surprise</b></pulse>!
+any: I am Jack's <shake><color=#FF2244>raging bile duct</color></shake> - and it shows.
+any: You are not your <color=#FF3355>job</color>; you are not how much money you have in the bank.
+any: You are not your <b>khakis</b> - you are the all-singing, all-dancing crap of the world!
+any: <flicker>Without pain</flicker>, without sacrifice… we would have <color=#FF2A44>nothing</color>.
+any: This is your life, and it's ending one <wave>minute</wave> at a time!
+any: Sticking feathers up your butt does <b>not</b> make you a chicken…
+any: How much can you know about yourself if you've never been in a <shake><color=#FF4466>fight</color></shake>?
+any: We are a generation of men raised by women - I'm wondering if another woman is really the answer…
+any: <pulse><color=#FF2A44>Hit me</color></pulse>!
+any: I want you to hit me as <b>hard</b> as you can!
+any: On a long enough timeline, the survival rate for everyone drops to <flicker>zero</flicker>…
+
+# --- Solo / bag / training ---
+solo: <wave><color=#FF2A44>Float like a butterfly</color></wave>; sting like a bee!
+solo: Don't count the days - <pulse><b>make the days count</b></pulse>!
+solo: Everyone has a plan… until they get <shake><color=#FF2244>punched in the mouth</color></shake>!
+solo: It ain't about how hard you hit; it's about how hard you can <b>get hit</b> and keep moving forward!
+solo: <flicker>A champion</flicker> is someone who gets up when they can't…
+solo: The fight is won or lost far away from witnesses - behind the lines, in the <color=#FF3355>gym</color>!
+solo: Suffer the <wave>pain of discipline</wave>… or suffer the pain of regret.
+solo: Train hard, fight easy; train easy, <pulse><color=#FF4466>fight hard</color></pulse>!
+solo: Sweat more in training - <b>bleed less</b> in battle!
+solo: You don't get what you wish for; you get what you <shake>work for</shake>!
+solo: The bag doesn't blink… <flicker><color=#FF2244>neither should you</color></flicker>!
+solo: Footwork first; <shake><color=#FF2A44>ego later</color></shake>; bruises eventually!
+solo: Keep your chin down - and your <pulse><b>hands up</b></pulse>!
+solo: Practice like you've already got the <wave><color=#FF4466>main event</color></wave>…
+solo: Soft hands lose fights; <b>hard hands</b> lose excuses!
+solo: Shadows don't hit back… <color=#FF3355>you still should</color>!
+solo: One more round - always <flicker>one more round</flicker>!
+solo: Make the heavy bag respect you… before the <pulse>ring</pulse> does!
+
+# --- Multi / face-off ---
+multi: <wave><color=#4488FF>It takes two</color></wave> to make a fight!
+multi: May the best chin <shake><b>win</b></shake>…
+multi: Two corners; one roof; <pulse>zero</pulse> polite conversation!
+multi: Split the ring; share the bruises; argue about who won <color=#5599FF>later</color>!
+multi: Friends don't let friends throw <flicker><color=#3377FF>weak jabs</color></flicker>…
+multi: Slow-mo makes every mistake a <wave><b>trailer moment</b></wave>!
+multi: Touch gloves - then <shake><color=#66AAFF>mean it</color></shake>!
+multi: Winner buys the ice pack; <color=#4488FF>loser</color> holds it!
+multi: Don't get mad - get <pulse><b>even</b></pulse>… then get out of the way!
+multi: Leave it in the ring; bring the story <wave>home</wave>!
+multi: Showdown time! Bring someone you can still <color=#4488FF>look at</color> after…
+multi: Style is temporary; <flicker><b>chin</b></flicker> is forever!
+multi: Protect yourself at all times - <b>listen to the referee</b>!
+multi: If you're going to make a mistake… make it <shake>aggressive</shake>!
+
+# --- Famous fight / boxing culture ---
+any: <wave><color=#FF4466>I am the greatest</color></wave>! I said that even before I knew I was…
+any: Service to others is the rent you pay for your room here on <b>earth</b>!
+any: He who is not courageous enough to take risks will accomplish <flicker>nothing</flicker> in life…
+any: Impossible is just a big word thrown around by small <color=#FF2A44>men</color>!
+any: <pulse>I'm not the greatest</pulse> - I'm the double greatest!
+any: Everyone's got a plan… until they're on the canvas looking at the <shake>lights</shake>!
+any: Boxers are like poets - they're <wave>sensitive</wave> under the scars…
+any: The ring doesn't care about your feelings; only your <b>feet</b> and your fists!
+any: Jab… jab… <flicker><color=#FF3355>power</color></flicker>!
+any: Slip; roll; <pulse>counter</pulse>!
+any: Keep the pressure on - make them fight <color=#FF2244>your</color> fight!
+any: Distance is a weapon… so is the lack of it!
+any: Chin meets fist; fist meets <shake><b>truth</b></shake>!
+any: Hurt so good - <pulse><i>miss so loud</i></pulse>!
+any: Lights <flicker><color=#FF4466>flicker</color></flicker>… fists don't!
+any: No coaches; no mercy; <b>excellent lighting</b>!
+any: Punch like the credits are <wave><color=#FF2244>already rolling</color></wave>…
+any: Gloves on - <shake><color=#FF2244>excuses off</color></shake>!
+any: The rooftop remembers every <wave><color=#FF3355>clean shot</color></wave>!
+any: Welcome to the club! First rule: <flicker><color=#FF2A44>stop reading rules</color></flicker>…
+any: <wave><color=#FF4466>Neon</color></wave> never sleeps - neither does the canvas!
+any: If it looks easy… you're standing <pulse><b>too far away</b></pulse>!
+any: Make it look accidental; make it <flicker><color=#FF2A44>hurt on purpose</color></flicker>!
+any: Champions aren't made in beds - they're made in the early morning <b>fog</b>!
+any: You miss 100% of the punches you don't <shake>throw</shake>…
+any: Fear is excitement without <color=#FF2A44>breath</color>!
+any: The will to win means nothing without the will to <pulse>prepare</pulse>…
+any: It's not the size of the dog in the fight - it's the size of the fight in the <wave>dog</wave>!
+any: When you fight, you fight to the <flicker><b>end</b></flicker>!
+any: Seconds away… Round <color=#FF4466>one</color>!

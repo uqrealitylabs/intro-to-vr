@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: e0224850b7be24543a8f8b9cf21516d5
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 303269
+  packageName: 'GameDev Essential Kit - Mannequin [Free Edition]'
+  packageVersion: v1.0.0
+  assetPath: Assets/ThirdParty/Mannequin/Hello Fellow Dev!.txt
+  uploadId: 749409

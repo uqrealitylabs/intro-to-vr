@@ -1,70 +1,61 @@
-# 07 — Scene Wiring (Playable Checklist)
+# 07 — Wire the Playable Scene
 
-## Goals
+Use `Assets/Scenes/Solo.unity` unless your class has a prepared scene.
 
-- Connect every piece into one playable boxing scene.
-- Use this page as a setup checklist for students and instructors.
+## Play the reference first
 
-## Full Editor checklist
+1. Open `Assets/Scenes/Solo.unity` and press **Play**.
+2. Confirm the song picker, pick a track, and start the round.
+3. With a headset (or XR simulation), punch a block and confirm it shatters.
 
-### A. Tags
+`SoloBootstrap` creates and wires the required objects at runtime. Stop Play Mode before continuing.
 
-- [ ] Tag **`Glove`** exists (Project Settings → Tags and Layers)
+## Build it yourself
 
-### B. Block prefab (`Assets/Prefabs/Boxing/Block`)
+Clear **Create Demo** on `Boxing Demo Bootstrap`. Complete Tutorials 02–06, then use this checklist.
 
-- [ ] Scale punchable (e.g. `0.3` cube)
-- [ ] **Box Collider** → **Is Trigger** = on
-- [ ] **Rigidbody** → **Is Kinematic** = on, **Use Gravity** = off
-- [ ] Component **Block Mover** (speed ≈ `3`)
-- [ ] Component **Block Hit Detector** (glove tag = `Glove`)
+## Required objects
 
-### C. Spawner
+### Punch Block prefab
 
-- [ ] Empty object `BlockSpawner` placed ~2–4 m in front of the player
-- [ ] Component **Block Spawner**
-- [ ] **Block Prefab** assigned
-- [ ] **Spawn Interval** = `1`
-- [ ] **Player Target** = Main Camera / XR camera
+- Trigger Box Collider and kinematic Rigidbody.
+- `BlockMover` and `BlockHitDetector`.
+- Front-facing TMP cue label assigned to **Cue Text**.
 
-### D. Gloves
+### Block Spawner
 
-- [ ] Left and right controller (or hand) objects have colliders
-- [ ] Those objects (or children) tagged **`Glove`**
-- [ ] Rigidbody present on glove or parent (kinematic OK)
+- `BlockSpawner` with the prefab assigned.
+- Drag the spawner itself into **Spawn Point** and Main Camera into **Player Target**.
+- Place it `4–6 m` in front of Main Camera and copy the camera rotation.
 
-### E. Score
+### Score and session
 
-- [ ] Object `HitCounter` with **Hit Counter** component
-- [ ] World-space TMP text assigned to **Score Text**
-- [ ] Prefix `Hits: `
+- `HitCounter` with **Score Text** and **Combo Text** assigned.
+- Add a third TMP UI label named `Session`.
+- `GameSession` with **Spawner**, **Score**, and **Session Text** assigned.
+- Use **Single Player** first; switch to **Local Challenge** after solo works.
 
-### F. Play
+### VR input
 
-- [ ] Enter Play Mode with headset or simulator
-- [ ] Blocks spawn every second and fly toward you
-- [ ] Punches destroy blocks and increase the counter
-- [ ] Missed blocks despawn behind you
+- Under `XR Origin Hands (XR Rig)`, add `PunchGlove` to the active `Left Controller` and `Right Controller` collision objects. Use tracked hand objects instead when testing hand tracking.
+- Set each Hand field correctly.
+- Add a Sphere Collider of about `0.08` radius if that object has no collider.
+- Keep movements small while testing.
 
-## Architecture reminder
+### Music
 
-```mermaid
-flowchart LR
-  Spawner[BlockSpawner] -->|Instantiate| Block[Block Prefab]
-  Block --> Mover[BlockMover]
-  Block --> Hit[BlockHitDetector]
-  Hit -->|RegisterHit| Counter[HitCounter]
-  Counter --> UI[TMP Score Text]
-  Glove[Glove colliders] -->|OnTriggerEnter| Hit
-```
+- Song picker + `SongChartPlayer` stream from the public CDN in `Resources/Solo/music_cdn.json`.
+- Host cleared `.mp3` files named from track titles in snake_case.
 
-## Restoring solutions
+## End-to-end checks
 
-If student templates replaced the live scripts, copy from either:
+1. Seed `2026` produces the same opening sequence after restart.
+2. Song picker confirms and CDN audio starts (or groove fallback).
+3. VR first-contact face and hand both matter.
+4. Wrong hit and missed block reset combo.
+5. A 32-cue solo round ends automatically.
+6. Local Challenge gives player two the same seed, then shows both scores.
 
-- `Docs/Code/Solutions/*.cs` → `Assets/Scripts/Boxing/`
-- or reset those files via git if they were tracked
+Save the scene only after all six pass.
 
-## Next
-
-→ [08 — Lanes and Variety](08-Lanes-And-Variety.md)
+Next: [08 — Settings and Local Play](08-Lanes-And-Variety.md)

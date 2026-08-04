@@ -1,0 +1,13 @@
+{
+    "name": "IntroToVR.Boxing.Tests",
+    "rootNamespace": "IntroToVR.Boxing.Tests",
+    "references": [
+        "IntroToVR.Solo"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

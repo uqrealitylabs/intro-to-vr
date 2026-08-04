@@ -1,0 +1,13 @@
+{
+    "name": "IntroToVR.StartMenu.Editor",
+    "rootNamespace": "IntroToVR.Boxing.Editor",
+    "references": [
+        "IntroToVR.StartMenu",
+        "IntroToVR.Solo",
+        "IntroToVR.Multiplayer"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}

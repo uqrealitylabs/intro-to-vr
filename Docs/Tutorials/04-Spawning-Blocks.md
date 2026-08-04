@@ -1,86 +1,26 @@
-# 04 — Spawning Blocks
+# 04 — Seeded Spawning
 
-## Goals
+## Why a seed?
 
-- Spawn a new block about **every 1 second**.
-- Wire each spawned block’s `BlockMover.target` to the player.
-- Optionally jitter spawn position on X/Y so punches are not identical.
+A seed turns procedural choice into a repeatable round. Player one and player two can receive the same sequence, tests can reproduce failures, and a future network host only needs to share compact session data.
 
-## Concepts
+## Ten combinations
 
-```text
-m_Timer += Time.deltaTime
-if m_Timer >= m_SpawnInterval:
-    m_Timer = 0
-    Instantiate(blockPrefab)
-    assign BlockMover.target = player
-```
+`BoxingCatalog` contains ten short combinations made from left/right jabs, hooks, and uppercuts. `PunchSequenceGenerator` uses a small fixed algorithm, not `UnityEngine.Random`, so the same seed produces the same cue order.
 
-## Editor setup
+## Scene setup
 
-1. Create an empty GameObject named `BlockSpawner`.
-2. Place it **2–4 meters in front of** the XR Origin / player, at about chest height.
-3. Add component **Block Spawner**.
-4. Assign:
-   - **Block Prefab** → your `Block` prefab
-   - **Spawn Interval** → `1`
-   - **Spawn Point** → this transform (or leave empty)
-   - **Player Target** → Main Camera or XR Origin camera
-5. Optional: set **Random Spawn Offset** to `(0.4, 0.3)`.
+1. Create an empty object named `Block Spawner` about `4–6 m` in front of Main Camera.
+2. Copy Main Camera's rotation to it. This makes each block's local `-Z` face point back at the player.
+3. Add `BlockSpawner`.
+4. Assign the `Punch Block` prefab.
+5. Drag `Block Spawner` into **Spawn Point** and Main Camera into **Player Target**.
+6. Start with interval `0.8`, lane offset `0.45`, `32` cues, and seed `2026`.
 
-## Student tasks
+Left cues use the left lane, right cues use the right lane, and uppercuts are slightly lower. No random centre lane is used because it would hide which hand is expected.
 
-1. Copy `Docs/Code/Templates/BlockSpawner.cs` over `Assets/Scripts/Boxing/BlockSpawner.cs`.
-2. Implement the timer in `Update()`.
-3. Implement `SpawnBlock()` (`Instantiate` + assign target).
-4. Press Play — a new block should appear roughly once per second and fly toward you.
+## Reproducibility check
 
-## Template code
+Run seed `2026`, write down the first six symbols, restart, and confirm they match. Change the seed and confirm the sequence changes.
 
-See [`../Code/Templates/BlockSpawner.cs`](../Code/Templates/BlockSpawner.cs).
-
-```csharp
-void Update()
-{
-    // TODO: accumulate time, spawn when interval elapsed
-}
-
-public void SpawnBlock()
-{
-    // TODO: randomize position, Instantiate, set BlockMover.target
-}
-```
-
-## Solution code
-
-See [`../Code/Solutions/BlockSpawner.cs`](../Code/Solutions/BlockSpawner.cs).
-
-```csharp
-m_Timer += Time.deltaTime;
-if (m_Timer < m_SpawnInterval)
-    return;
-
-m_Timer = 0f;
-SpawnBlock();
-```
-
-```csharp
-Vector3 position = m_SpawnPoint.position;
-position.x += Random.Range(-m_RandomSpawnOffset.x, m_RandomSpawnOffset.x);
-position.y += Random.Range(-m_RandomSpawnOffset.y, m_RandomSpawnOffset.y);
-
-GameObject block = Instantiate(m_BlockPrefab, position, m_SpawnPoint.rotation);
-
-if (block.TryGetComponent(out BlockMover mover) && m_PlayerTarget != null)
-    mover.target = m_PlayerTarget;
-```
-
-## Checkpoint
-
-- [ ] Blocks spawn ~every second
-- [ ] Each block moves toward the player
-- [ ] Missing prefab logs a clear warning
-
-## Next
-
-→ [05 — Detecting Hits](05-Detecting-Hits.md)
+Next: [05 — VR Contact](05-Detecting-Hits.md)

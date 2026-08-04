@@ -1,0 +1,10 @@
+{
+    "name": "IntroToVR.Solo",
+    "rootNamespace": "IntroToVR.Boxing",
+    "references": [
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "Unity.ugui"
+    ],
+    "autoReferenced": true
+}

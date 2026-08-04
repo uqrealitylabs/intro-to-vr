@@ -1,0 +1,15 @@
+{
+    "name": "AiryUI.Editor",
+    "rootNamespace": "AiryUI",
+    "references": [
+        "AiryUI",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}

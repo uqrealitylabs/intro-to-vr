@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+code_paths=(Assets/Scripts/StartMenu Assets/Scripts/Solo Assets/Scripts/Multiplayer Assets/Tests/EditMode Docs/Code)
+
+if rg -n $'\t| +$' "${code_paths[@]}" .github \
+  --glob '*.cs' --glob '*.json' --glob '*.yml' --glob '*.yaml'; then
+  echo 'Formatting check failed: remove tabs or trailing spaces.' >&2
+  exit 1
+fi
+
+if awk 'length($0) > 140 { print FNR ":" length($0) ":" FILENAME; failed = 1 } END { exit failed }' \
+  Assets/Scripts/StartMenu/*.cs Assets/Scripts/Solo/*.cs Assets/Scripts/Multiplayer/*.cs \
+  Assets/Tests/EditMode/*.cs Docs/Code/Templates/*.cs Docs/Code/Solutions/*.cs 2>/dev/null; then
+  :
+else
+  echo 'Formatting check failed: C# lines must be 140 characters or shorter.' >&2
+  exit 1
+fi
+
+if rg -n 'FindFirstObjectByType|FindObjectsSortMode|GameObject\.Find|UnityEngine\.Random|CompareTag\(' \
+  "${code_paths[@]}" --glob '*.cs'; then
+  echo 'Lint failed: use the deterministic, explicit-reference project APIs.' >&2
+  exit 1
+fi
+
+if rg -n --pcre2 '^\s*uses:\s+[^@\s]+@(?![0-9a-f]{40}(?:\s|$))' .github/workflows --glob '*.yml'; then
+  echo 'Workflow check failed: pin third-party actions to a full commit SHA.' >&2
+  exit 1
+fi
+
+jq -e '.name == "IntroToVR.Solo"' Assets/Scripts/Solo/IntroToVR.Solo.asmdef >/dev/null
+jq -e '.name == "IntroToVR.StartMenu"' Assets/Scripts/StartMenu/IntroToVR.StartMenu.asmdef >/dev/null
+jq -e '.name == "IntroToVR.Multiplayer"' Assets/Scripts/Multiplayer/IntroToVR.Multiplayer.asmdef >/dev/null
+jq -e '.name == "IntroToVR.Boxing.Tests"' Assets/Tests/EditMode/IntroToVR.Boxing.Tests.asmdef >/dev/null
+
+for source in Assets/Scripts/StartMenu/*.cs Assets/Scripts/Solo/*.cs Assets/Scripts/Multiplayer/*.cs \
+  Assets/Tests/EditMode/*.cs; do
+  if [[ ! -f "${source}.meta" ]]; then
+    echo "Missing Unity meta file: ${source}.meta" >&2
+    exit 1
+  fi
+done
+
+if [[ ! -f Assets/Scenes/StartMenu.unity || ! -f Assets/Scenes/Solo.unity || ! -f Assets/Scenes/Multiplayer.unity ]]; then
+  echo 'Missing required scenes under Assets/Scenes/{StartMenu,Solo,Multiplayer}.unity' >&2
+  exit 1
+fi
+
+if rg -n 'Glove tag|LanePicker|Random Spawn Offset' README.md Docs/Tutorials 2>/dev/null; then
+  echo 'Documentation still references a removed prototype mechanism.' >&2
+  exit 1
+fi
+
+echo 'C# format/lint and repository structure checks passed.'

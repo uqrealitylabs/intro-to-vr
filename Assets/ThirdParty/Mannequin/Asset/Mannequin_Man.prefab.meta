@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: dcf2dd140097ea041ba8b70d12fa4df9
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 303269
+  packageName: 'GameDev Essential Kit - Mannequin [Free Edition]'
+  packageVersion: v1.0.0
+  assetPath: Assets/ThirdParty/Mannequin/Asset/Mannequin_Man.prefab
+  uploadId: 749409

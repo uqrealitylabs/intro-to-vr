@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a reproducible gameplay, editor, build, or documentation defect.
+title: '[bug] '
+labels:
+  - bug
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Unity Editor keyboard
+        - Windows build
+        - Android VR headset
+        - PC VR headset
+        - Documentation or CI
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions and device
+      description: Include Unity version, operating system, and headset/controller when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs and evidence
+      description: Paste the smallest relevant Console text and attach screenshots or a short capture. Remove secrets and personal data.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched for an existing issue.
+          required: true
+        - label: I can reproduce this from a saved scene or documented step.
+          required: true

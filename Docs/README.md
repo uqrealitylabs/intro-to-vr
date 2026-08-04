@@ -1,65 +1,67 @@
-# Intro to VR — Boxing Game Tutorials
+# Unity Boxing Workshop
 
-Build a Beat Saber–style boxing game in Unity XR: blocks fly toward the player, punches score hits, and a counter tracks your score.
+This workshop teaches Unity through a small rhythm boxing game students can see, hear, and punch.
 
-This course uses the **Unity VR Template** project (`2026-intro-to-vr`) with XR Interaction Toolkit and OpenXR.
+- `workshop` is the **Template**: playable, with TODO seams for Easy / Medium / Hard.
+- `done` is the **finished** Fight Club build (all seams filled).
+- Hidden `.Solutions/README.md` files teach how to fill the Template so it matches `done`.
 
-## How lessons are structured
+Audience vibe: Aussie uni students who know COMP1001 / COMP2002 style Python and maybe QTAC stress. Facilitator script: [`../Flow.md`](../Flow.md).
 
-Each numbered tutorial under [`Tutorials/`](Tutorials/) includes:
+## Choose a difficulty
 
-1. **Goals** — what you will learn  
-2. **Editor setup** — Unity Inspector / scene steps  
-3. **Student tasks** — what to implement  
-4. **Template code** — starter with `TODO` blanks ([`Code/Templates/`](Code/Templates/))  
-5. **Solution code** — complete working version ([`Code/Solutions/`](Code/Solutions/) and live scripts in `Assets/Scripts/Boxing/`)
+| Path | Folder | Vibe |
+|---|---|---|
+| Easy | [Tutorials/Easy/Task](Tutorials/Easy/Task/README.md) | Claim the rooftop. Recolour ammo, nickname the board. |
+| Medium | [Tutorials/Medium/Task](Tutorials/Medium/Task/README.md) | Make it throw hands. Prove combo maths, fix floaty throws, finish the end card. |
+| Hard | [Tutorials/Hard/Task](Tutorials/Hard/Task/README.md) | Bleed, grade, swagger. Lives, curve, miss sting, optional fashion week. |
 
-## Lesson map
+Instructor answers sit in each difficulty's hidden `.Solutions/` folder. Students stay out during the lab.
 
-| # | Lesson | Focus |
-|---|--------|--------|
-| [00](Tutorials/00-Course-Overview.md) | Course overview | Big picture & folder layout |
-| [01](Tutorials/01-Project-Tour.md) | Project tour | Scenes, XR packages, conventions |
-| [02](Tutorials/02-Create-Block-Prefab.md) | Block prefab | Colliders, tags, components |
-| [03](Tutorials/03-Moving-Blocks.md) | Moving blocks | `BlockMover` |
-| [04](Tutorials/04-Spawning-Blocks.md) | Spawning blocks | `BlockSpawner` (~1s interval) |
-| [05](Tutorials/05-Detecting-Hits.md) | Detecting punches | `BlockHitDetector` + `Glove` tag |
-| [06](Tutorials/06-Hit-Counter.md) | Hit counter / score | `HitCounter` + TMP UI |
-| [07](Tutorials/07-Scene-Wiring.md) | Wire it together | Full playable scene checklist |
-| [08](Tutorials/08-Lanes-And-Variety.md) | Lanes & variety | `LanePicker`, random offsets |
-| [09](Tutorials/09-Misses-And-Polish.md) | Misses & polish | Lifetime, feedback ideas |
-| [10](Tutorials/10-Instructor-Guide.md) | Instructor guide | Classroom tips & setup |
+If you create a new script, leave a `// TODO:` at the edit seam so it stays searchable.
 
-## Quick start (play the solution)
+## Choose a route (legacy track)
 
-1. Open the project in **Unity 6** (`6000.5.x`).
-2. Open `Assets/Scenes/BasicScene.unity` (or your XR demo scene).
-3. Follow [Tutorial 07 — Scene Wiring](Tutorials/07-Scene-Wiring.md) to attach the scripts already in `Assets/Scripts/Boxing/`.
-4. Enter Play Mode with a headset (or XR Device Simulator if configured).
+| Route | Best for | Expected work |
+|---|---|---|
+| Guided | New programmers and non STEM students | Follow editor steps, explain each component, customise assets |
+| Builder | First to third year Engineering or CS | Complete selected TODOs, inspect the rules core, run tests |
+| Extension | Confident Unity/C# students | Timing task, online mode proposal, Bonus Quest |
 
-## Student workflow
+Students may switch routes at any checkpoint.
 
-1. Read the lesson markdown.
-2. Copy the matching file from `Docs/Code/Templates/` into `Assets/Scripts/Boxing/` (replace the solution file while you work).
-3. Fill in every `TODO` / `YOUR CODE HERE` section.
-4. Compare with `Docs/Code/Solutions/` or restore from git / the Solutions folder when stuck.
+## Three hour plan
 
-> **Note:** Template `.cs` files under `Docs/` are **not** compiled by Unity until you copy them into `Assets/`. Solution scripts under `Assets/Scripts/Boxing/` are the playable game code.
+| Time | Activity | Checkpoint |
+|---:|---|---|
+| 0:00 | Welcome, safety, demo reel from Flow.md | Project opens without compile errors |
+| 0:20 | Easy: Claim the rooftop | Your tint and board nickname read across the room |
+| 0:50 | Medium: Make it throw hands | Pattern test green, throws feel tossed |
+| 1:30 | Break | Wipe headsets |
+| 1:40 | Hard: Bleed, grade, swagger | KO on purpose, miss sting shows, optional fashion week |
+| 2:25 | Showcase | Students explain one design decision |
+| 2:55 | Exit ticket | Seed, shared rules, verified vs vibes |
 
-## Coding conventions (match the project)
+## Lessons
 
-- Namespace: `IntroToVR.Boxing` for course scripts (`Unity.VRTemplate` is reserved for Unity’s template samples).
-- Serialized fields use the `m_` prefix.
-- Prefer `[SerializeField]` + `[Tooltip("...")]`.
-- XML `<summary>` comments on public types and members.
-- Opening braces on their own line (same style as `Assets/VRTemplateAssets/Scripts/`).
+| Lesson | Outcome |
+|---|---|
+| [00 Overview](Tutorials/00-Course-Overview.md) | Game loop, difficulties, safety |
+| [01 Project tour](Tutorials/01-Project-Tour.md) | Find the core, adapters, tests, assets |
+| [02 Block prefab](Tutorials/02-Create-Block-Prefab.md) | Build one correctly oriented cue block |
+| [03 Movement](Tutorials/03-Moving-Blocks.md) | Move and expire blocks safely |
+| [04 Seeded spawning](Tutorials/04-Spawning-Blocks.md) | Generate repeatable combo rounds |
+| [05 VR contact](Tutorials/05-Detecting-Hits.md) | Map first contact cube faces to punches |
+| [06 Score and combo](Tutorials/06-Hit-Counter.md) | Hits, misses, pattern slices, lives, grade |
+| [07 Scene wiring](Tutorials/07-Scene-Wiring.md) | Assemble the playable PC/VR scene |
+| [08 Music and local play](Tutorials/08-Lanes-And-Variety.md) | CDN music picker and two player turns |
+| [09 Workshop task](Tutorials/09-Misses-And-Polish.md) | Timing grades with tests |
+| [10 Instructor guide](Tutorials/10-Instructor-Guide.md) | Prepare, facilitate, assess, recover |
 
-## Key scripts (solutions)
+## Code workflow
 
-| Script | Role |
-|--------|------|
-| `BlockMover` | Moves a block toward the player each frame |
-| `BlockSpawner` | Instantiates blocks about every 1 second |
-| `BlockHitDetector` | Trigger punch → register score → destroy block |
-| `HitCounter` | Singleton score + optional TextMeshPro display |
-| `LanePicker` | Optional left / center / right lane offsets |
+Working reference code lives in `Assets/Scripts/{StartMenu,Solo,Multiplayer}/`. Template snippets live in [`Code/`](Code/). Do not replace working files during the workshop. Edit a branch, one TODO at a time, and use the diff to discuss what changed.
+
+## Safety and access
+
+Clear play space. Seated option. Keyboard is first class. Stop word. No hard punches.
