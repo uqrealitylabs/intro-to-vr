@@ -4,14 +4,14 @@ Goal: student swaps block and / or glove visuals without breaking hit rules.
 
 ## Safe swap path
 
-1. Duplicate the punch block template GameObject or edit the mesh on the template created in `SoloBootstrap.CreateBlockTemplate`.
-2. Keep these components on the playable root (or a child with a trigger collider the detector can see):
+1. Edit the mesh on the template created in `SoloBootstrap.CreateBlockTemplate`, or swap `FightGloveVisuals` / controller glove mesh.
+2. Keep these on the playable root (or a child with a trigger the detector can see):
    - `BlockMover`
    - `BlockHitDetector`
    - Trigger `Collider`
    - Kinematic `Rigidbody`
 3. Cue text can stay a child TMP on the front face.
-4. Gloves: replace mesh under the hand visuals used by `PunchGlove`. Do not delete `PunchGlove`.
+4. Gloves: keep `PunchGlove`. Do not delete it.
 
 ## Common failure modes
 
@@ -20,6 +20,8 @@ Goal: student swaps block and / or glove visuals without breaking hit rules.
 3. Scale so huge the lane arc clips the camera.
 4. Opaque black material: enamel cue disappears.
 
-## Accept demo
+## Accept demo (tried in lab)
 
-One correct keyboard hit, one deliberate pass through that costs a life, end screen still grades.
+1. One correct keyboard hit (ASD / JKL).
+2. One deliberate pass through that costs a life (red veil ticks up).
+3. End screen still prints a letter grade.

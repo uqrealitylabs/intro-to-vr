@@ -135,9 +135,16 @@ namespace IntroToVR.Boxing
                 int step = m_State.PatternStep;
                 int len = m_State.PatternLength;
                 // TODO: student miss banner (Hard Part C) can swap this tag
-                string missTag = multiplier <= 0 && missCount > 0 ? "\nSTREAK BROKEN" : string.Empty;
+                string missTag = MissBannerTag(multiplier, missCount);
                 m_ComboText.text = $"{title}\n{combo}  ×{multiplier}\nPATTERN {step}/{len}{missTag}";
             }
         }
+
+        /// <summary>Pure HUD helper so Hard Part C stays unit-testable.</summary>
+        public static string MissBannerTag(int multiplierValue, int misses)
+        {
+            return multiplierValue <= 0 && misses > 0 ? "\nSTREAK BROKEN" : string.Empty;
+        }
     }
 }
+

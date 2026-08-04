@@ -73,6 +73,12 @@ namespace IntroToVR.Boxing
             set => m_SpawnInterval = value;
         }
 
+        public float throwSeconds
+        {
+            get => m_ThrowSeconds;
+            set => m_ThrowSeconds = Mathf.Max(0.45f, value);
+        }
+
         public bool spawningComplete { get; private set; }
 
         public bool usesChart => m_UseChart && m_Chart != null;
